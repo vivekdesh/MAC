@@ -11,6 +11,7 @@ Usage:
     python3 /Users/vivek/ICICI_Direct/MAC/apply_log_colors.py --all
     python3 /Users/vivek/ICICI_Direct/MAC/apply_log_colors.py --dry-run nifty  # read only
     python3 /Users/vivek/ICICI_Direct/MAC/apply_log_colors.py --remove nifty   # undo
+    python3 /Users/vivek/ICICI_Direct/MAC/apply_log_colors.py --clear-paint weekly   # + reset old row paint
 
 API cost per bot: 1 metadata read + 1 batch_update write (all tabs in one request).
 
@@ -24,7 +25,9 @@ import os
 import sys
 
 ROOT_DIR = "/Users/vivek/ICICI_Direct"
-BOTS = ("selling", "sell_index", "retire", "nifty", "mod_rsi", "weekly", "sensex", "whatsapp")
+BOTS = ("selling", "sell_index", "retire", "nifty", "mod_rsi", "weekly", "sensex", "whatsapp",
+        "weekly_suresh", "algo_suresh")      # Suresh's own sheets (their para.json + service_account.json)
+CLEAR_PAINT_TAB = "log_single"               # --clear-paint resets fixed colour here only
 LOG_TABS = ("Logs", "log_single")
 RULE_MARKER = 'N("logcolor-v1")'
 # Columns coloured per tab. log_single = A:D, the same block the night Cleaning.gs script cuts
@@ -77,12 +80,25 @@ def build_add_requests(sheet_id, start_index, num_columns):
     return reqs
 
 
+def build_clear_paint_request(sheet_id):
+    """Reset fixed background/text colour on log_single A:D from row 2 (old funds_advisor paint).
+
+    WHY (30-11-2026): funds_advisor painted each [FUNDS-*] row; the night script clears only the
+    text, so the paint stayed and the next day's unrelated message in that row showed a stale colour.
+    """
+    return {"repeatCell": {
+        "range": {"sheetId": sheet_id, "startRowIndex": 1, "startColumnIndex": 0,
+                  "endColumnIndex": TAB_COLUMNS[CLEAR_PAINT_TAB]},
+        "cell": {"userEnteredFormat": {}},
+        "fields": "userEnteredFormat(backgroundColor,textFormat(bold,foregroundColor))"}}
+
+
 def _is_ours(rule):
     vals = (((rule.get("booleanRule") or {}).get("condition") or {}).get("values") or [])
     return any(RULE_MARKER in str(v.get("userEnteredValue", "")) for v in vals)
 
 
-def plan_requests(metadata, remove_only=False):
+def plan_requests(metadata, remove_only=False, clear_paint=False):
     """Return (requests, report_lines) for one spreadsheet's metadata dict."""
     reqs, report = [], []
     found = {}
@@ -107,6 +123,9 @@ def plan_requests(metadata, remove_only=False):
             reqs.extend(build_add_requests(sid, others, TAB_COLUMNS[tab]))
             report.append(f"  {tab}: replace {len(ours)} -> add {len(COLOR_RULES)} colour rules "
                           f"(other rules kept: {others})")
+        if clear_paint and tab == CLEAR_PAINT_TAB:
+            reqs.append(build_clear_paint_request(sid))
+            report.append(f"  {tab}: clear fixed paint A:D from row 2")
     return reqs, report
 
 
@@ -115,11 +134,11 @@ def _spreadsheet_key(bot):
         return json.load(fh)["SPREADSHEET_KEY"]
 
 
-def run_bot(gc, bot, dry_run=False, remove_only=False):
+def run_bot(gc, bot, dry_run=False, remove_only=False, clear_paint=False):
     sh = gc.open_by_key(_spreadsheet_key(bot))
     meta = sh.fetch_sheet_metadata(params={
         "fields": "sheets(properties(sheetId,title),conditionalFormats)"})
-    reqs, report = plan_requests(meta, remove_only=remove_only)
+    reqs, report = plan_requests(meta, remove_only=remove_only, clear_paint=clear_paint)
     print(f"[{bot}] {sh.title}")
     for line in report:
         print(line)
@@ -137,6 +156,7 @@ def main(argv=None):
     ap.add_argument("--all", action="store_true")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--remove", action="store_true")
+    ap.add_argument("--clear-paint", action="store_true", help="also reset fixed colour on log_single A:D")
     args = ap.parse_args(argv)
     bots = list(BOTS) if args.all else args.bots
     bad = [b for b in bots if b not in BOTS]
@@ -148,7 +168,7 @@ def main(argv=None):
         try:
             # Each bot's own service account: the sheets are shared per bot, not globally.
             gc = gspread.service_account(filename=os.path.join(ROOT_DIR, bot, "service_account.json"))
-            run_bot(gc, bot, dry_run=args.dry_run, remove_only=args.remove)
+            run_bot(gc, bot, dry_run=args.dry_run, remove_only=args.remove, clear_paint=args.clear_paint)
         except Exception as exc:                       # one bad sheet must not stop the rest
             print(f"[{bot}] FAILED: {exc}")
             rc = 1

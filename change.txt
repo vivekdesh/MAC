@@ -1,3 +1,16 @@
+Date: 30-11-2026 09:40:22
+Query: "Shall I propose removing the funds-row paint call from funds_advisor.py? why explain humanly" + "yes 1, show diff" + "ok".
+Logic:
+  - Suresh's own sheets get the same colour rules, so his funds rows stay coloured once funds_advisor stops painting rows.
+  - New --clear-paint resets old fixed colour on log_single A:D from row 2 (left by funds_advisor's row paint after the night clear).
+Explanation:
+  - BOTS += weekly_suresh, algo_suresh (their local para.json + service_account.json are only read).
+  - build_clear_paint_request(): repeatCell with empty userEnteredFormat for backgroundColor + text bold/colour only; header row kept.
+Final code change:
+  - /Users/vivek/ICICI_Direct/MAC/apply_log_colors.py: Suresh bots, --clear-paint.
+  - Verified offline (clear request only on log_single, A:D from row 2, sent after the rules) and live: rules on weekly_suresh + algo_suresh (Logs A:E, log_single A:D x9); --clear-paint on weekly, mod_rsi, sensex, weekly_suresh, algo_suresh -> 0 fixed-paint cells, every [FUNDS-*] row coloured by the rules.
+
+
 Date: 30-11-2026 09:41:20
 Query: "do not color upto column E, see night script it cut and paste upto A, B, C and D for all BOTs? i am talking about Log_single" + "for all BOTs, OK".
 Logic:

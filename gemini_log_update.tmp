@@ -1,12 +1,13 @@
-Date: 30-11-2026 09:41:20
-Query: "do not color upto column E, see night script it cut and paste upto A, B, C and D for all BOTs? i am talking about Log_single" + "for all BOTs, OK".
+Date: 30-11-2026 09:40:22
+Query: "Shall I propose removing the funds-row paint call from funds_advisor.py? why explain humanly" + "yes 1, show diff" + "ok".
 Logic:
-  - The night Cleaning.gs scripts move log_single rows as A:D only (processSheetData(..., 'log_single', 2, 1, 4, backupSheet, 1) in selling, sell_index, mod_rsi, sensex), so log_single colour rules now cover A:D, the same block. Logs tab stays A:E.
+  - Suresh's own sheets get the same colour rules, so his funds rows stay coloured once funds_advisor stops painting rows.
+  - New --clear-paint resets old fixed colour on log_single A:D from row 2 (left by funds_advisor's row paint after the night clear).
 Explanation:
-  - COLOR_COLUMNS (A:E for every tab) replaced by TAB_COLUMNS = {"Logs": 5, "log_single": 4}; build_add_requests() takes the tab's column count.
-  - Re-run --all replaced the 9 marked rules on every tab (other rules: none present).
+  - BOTS += weekly_suresh, algo_suresh (their local para.json + service_account.json are only read).
+  - build_clear_paint_request(): repeatCell with empty userEnteredFormat for backgroundColor + text bold/colour only; header row kept.
 Final code change:
-  - /Users/vivek/ICICI_Direct/MAC/apply_log_colors.py: per-tab column range.
-  - Verified: py_compile + pyflakes clean; offline test log_single end column D / Logs E, 18 old rules deleted; live metadata: log_single=A:D x9 and Logs=A:E x9 on selling, sell_index, retire, nifty, mod_rsi, weekly, sensex (whatsapp Logs=A:E x9, no log_single); weekly log_single coloured row: D grey, E white.
+  - /Users/vivek/ICICI_Direct/MAC/apply_log_colors.py: Suresh bots, --clear-paint.
+  - Verified offline (clear request only on log_single, A:D from row 2, sent after the rules) and live: rules on weekly_suresh + algo_suresh (Logs A:E, log_single A:D x9); --clear-paint on weekly, mod_rsi, sensex, weekly_suresh, algo_suresh -> 0 fixed-paint cells, every [FUNDS-*] row coloured by the rules.
 
 
