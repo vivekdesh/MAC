@@ -1,7 +1,12 @@
-Date: 28-11-2026 22:21:00
-Query: "Yes, implement" - BTC options PAPER bot on Oracle 1 as a separate bot that restarts with the other Oracle 1 bots.
+Date: 30-11-2026 08:41:17
+Query: "Yes, fix aliases" (s.wk.u / o.wk.u never uploaded funds_advisor.py, so a single-bot weekly upload would ship the new weekly_trade.py without the new advisor).
 Logic:
-- /Users/vivek/ICICI_Direct/MAC/aliases.md: o.r and o.r.y (and so all.r / all.r.y) now end with o.btc. o.btc has no .y form because its script always keeps the logs and the saved paper position.
-Explanation: A restart of all Oracle bots from the Mac now includes the BTC paper bot.
-Verification: aliases sourced in zsh; o.r and o.r.y print with o.btc at the end. o.r / o.r.y were not run.
+  - /Users/vivek/ICICI_Direct/MAC/aliases.md: added --include=funds_advisor.py to s.wk.u (Suresh VM) and o.wk.u (Oracle VM), right after funds_snapshot.py.
+  - /Users/vivek/ICICI_Direct/MAC/sync_master.sh: commits the already-present (uncommitted) matching change that added funds_advisor.py to WEEKLY_UPLOAD_OPTS and to copy_weekly_to_weekly_suresh().
+Explanation:
+  - weekly_trade.py imports funds_advisor (since 30-11-2026); every weekly upload path must carry it: s.u / o.u / all.u (sync_master.sh) and s.wk.u / o.wk.u (aliases).
+Final code change:
+  - /Users/vivek/ICICI_Direct/MAC/aliases.md (s.wk.u, o.wk.u)
+  - /Users/vivek/ICICI_Direct/MAC/sync_master.sh (WEEKLY_UPLOAD_OPTS + copy list; change found uncommitted in the checkout)
+Verification: zsh -n aliases.md OK; sourced aliases show funds_advisor.py in s.wk.u and o.wk.u; bash -n sync_master.sh OK.
 

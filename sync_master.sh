@@ -17,7 +17,7 @@ UPLOAD_OPTS="--exclude=backtest_ha_ema34/ --exclude=backtest_ha_ema34_selling/ -
 # weekly: an explicit file list. The weekly folder is also the research folder (backtests,
 # downloaders) and holds the mod_rsi seed files (RSI_trade.py, kill_rsi.sh, ...); none of
 # those may reach ~/weekly on the VM, where running one by mistake could hit a live bot.
-WEEKLY_UPLOAD_OPTS="--include=weekly_trade.py --include=weekly_bot.py --include=entry_lock.py --include=breeze_connect_API.py --include=read_function.py --include=google_sheet_utils.py --include=api_coordinator.py --include=api_limit_state.py --include=ws_dead_alert.py --include=funds_snapshot.py --include=account_book.py --include=loging_utilities.py --include=para.json --include=holidays.json --include=service_account.json --exclude=*"
+WEEKLY_UPLOAD_OPTS="--include=weekly_trade.py --include=weekly_bot.py --include=entry_lock.py --include=breeze_connect_API.py --include=read_function.py --include=google_sheet_utils.py --include=api_coordinator.py --include=api_limit_state.py --include=ws_dead_alert.py --include=funds_snapshot.py --include=funds_advisor.py --include=account_book.py --include=loging_utilities.py --include=para.json --include=holidays.json --include=service_account.json --exclude=*"
 
 # Downloads are permissive (Get everything except junk)
 # We exclude .git and __pycache__ to keep it clean, but get all logs/txt/etc.
@@ -147,7 +147,7 @@ copy_weekly_to_weekly_suresh() {
 
     mkdir -p "$DEST_DIR"
 
-    for fname in weekly_trade.py weekly_bot.py entry_lock.py breeze_connect_API.py read_function.py google_sheet_utils.py api_coordinator.py api_limit_state.py ws_dead_alert.py funds_snapshot.py account_book.py loging_utilities.py holidays.json; do
+    for fname in weekly_trade.py weekly_bot.py entry_lock.py breeze_connect_API.py read_function.py google_sheet_utils.py api_coordinator.py api_limit_state.py ws_dead_alert.py funds_snapshot.py funds_advisor.py account_book.py loging_utilities.py holidays.json; do
         src_file="$SRC_DIR/$fname"
         dest_file="$DEST_DIR/$fname"
         if [ -f "$src_file" ] && { [ ! -f "$dest_file" ] || ! cmp -s "$src_file" "$dest_file"; }; then
