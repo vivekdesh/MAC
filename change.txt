@@ -1,3 +1,14 @@
+Date: 30-11-2026 09:49:22
+Query: "yes, add the GRAY rule for snapshot".
+Logic:
+  - The daily FUNDS SNAPSHOT line (MARKET-OPEN / PRE-ENTRY / POST-ENTRY) showed AMBER because its "· blocked 47,549.62" field matched the AMBER word BLOCKED. It is routine info, so it gets its own GRAY rule placed right after the [FUNDS-*] tags, before RED/GREEN/AMBER.
+Explanation:
+  - First match wins, so real "BLOCKED" rows, P&L=- and WARNING rows keep their colours; only rows containing "FUNDS SNAPSHOT" change.
+Final code change:
+  - /Users/vivek/ICICI_Direct/MAC/apply_log_colors.py: COLOR_RULES += ("FUNDS-SNAPSHOT", r"FUNDS SNAPSHOT", STYLE_GRAY) (10 rules).
+  - Verified: pyflakes clean; offline 5 sample rows -> expected colour; re-applied --all (10 sheets, 10 rules per tab; whatsapp Logs only); live: every FUNDS SNAPSHOT row GRAY on weekly, mod_rsi, nifty (3), sell_index, weekly_suresh, algo_suresh.
+
+
 Date: 30-11-2026 09:40:22
 Query: "Shall I propose removing the funds-row paint call from funds_advisor.py? why explain humanly" + "yes 1, show diff" + "ok".
 Logic:
