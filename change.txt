@@ -1,3 +1,15 @@
+Date: 30-11-2026 09:41:20
+Query: "do not color upto column E, see night script it cut and paste upto A, B, C and D for all BOTs? i am talking about Log_single" + "for all BOTs, OK".
+Logic:
+  - The night Cleaning.gs scripts move log_single rows as A:D only (processSheetData(..., 'log_single', 2, 1, 4, backupSheet, 1) in selling, sell_index, mod_rsi, sensex), so log_single colour rules now cover A:D, the same block. Logs tab stays A:E.
+Explanation:
+  - COLOR_COLUMNS (A:E for every tab) replaced by TAB_COLUMNS = {"Logs": 5, "log_single": 4}; build_add_requests() takes the tab's column count.
+  - Re-run --all replaced the 9 marked rules on every tab (other rules: none present).
+Final code change:
+  - /Users/vivek/ICICI_Direct/MAC/apply_log_colors.py: per-tab column range.
+  - Verified: py_compile + pyflakes clean; offline test log_single end column D / Logs E, 18 old rules deleted; live metadata: log_single=A:D x9 and Logs=A:E x9 on selling, sell_index, retire, nifty, mod_rsi, weekly, sensex (whatsapp Logs=A:E x9, no log_single); weekly log_single coloured row: D grey, E white.
+
+
 Date: 30-11-2026 09:12:37
 Query: "antigravity has made excellent modification for colourful log_single - red, green, yellow and grey for funds, can u use this idea for other BOTs, triggers so as humans will have good eye on it" + "do not bother weekly_suresh; colour both Logs and log_single; include sensex" + "ok".
 Logic:

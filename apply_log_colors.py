@@ -27,7 +27,9 @@ ROOT_DIR = "/Users/vivek/ICICI_Direct"
 BOTS = ("selling", "sell_index", "retire", "nifty", "mod_rsi", "weekly", "sensex", "whatsapp")
 LOG_TABS = ("Logs", "log_single")
 RULE_MARKER = 'N("logcolor-v1")'
-COLOR_COLUMNS = 5                      # A:E = timestamp, message, price, index LTP, spare
+# Columns coloured per tab. log_single = A:D, the same block the night Cleaning.gs script cuts
+# (processSheetData(..., 'log_single', 2, 1, 4, ...)), so colour never sits outside the log rows.
+TAB_COLUMNS = {"Logs": 5, "log_single": 4}      # Logs A:E, log_single A:D
 MESSAGE_COLUMN = "B"
 
 # Same tints as funds_advisor.LOG_ROW_COLORS so funds rows look unchanged.
@@ -61,12 +63,12 @@ def rule_formula(regex):
     return f'=AND({RULE_MARKER}=0, REGEXMATCH(TO_TEXT(${MESSAGE_COLUMN}1), "(?i){regex}"))'
 
 
-def build_add_requests(sheet_id, start_index):
+def build_add_requests(sheet_id, start_index, num_columns):
     """addConditionalFormatRule requests for one tab, appended after existing rules."""
     reqs = []
     for i, (_name, regex, style) in enumerate(COLOR_RULES):
         reqs.append({"addConditionalFormatRule": {"index": start_index + i, "rule": {
-            "ranges": [{"sheetId": sheet_id, "startColumnIndex": 0, "endColumnIndex": COLOR_COLUMNS}],
+            "ranges": [{"sheetId": sheet_id, "startColumnIndex": 0, "endColumnIndex": num_columns}],
             "booleanRule": {
                 "condition": {"type": "CUSTOM_FORMULA", "values": [{"userEnteredValue": rule_formula(regex)}]},
                 "format": {"backgroundColor": _rgb(style["bg"]),
@@ -102,7 +104,7 @@ def plan_requests(metadata, remove_only=False):
         if remove_only:
             report.append(f"  {tab}: remove {len(ours)} colour rules (other rules kept: {others})")
         else:
-            reqs.extend(build_add_requests(sid, others))
+            reqs.extend(build_add_requests(sid, others, TAB_COLUMNS[tab]))
             report.append(f"  {tab}: replace {len(ours)} -> add {len(COLOR_RULES)} colour rules "
                           f"(other rules kept: {others})")
     return reqs, report
