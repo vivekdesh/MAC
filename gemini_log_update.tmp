@@ -1,12 +1,19 @@
-Date: 30-11-2026 08:41:17
-Query: "Yes, fix aliases" (s.wk.u / o.wk.u never uploaded funds_advisor.py, so a single-bot weekly upload would ship the new weekly_trade.py without the new advisor).
+Date: 30-11-2026 09:12:37
+Query: "antigravity has made excellent modification for colourful log_single - red, green, yellow and grey for funds, can u use this idea for other BOTs, triggers so as humans will have good eye on it" + "do not bother weekly_suresh; colour both Logs and log_single; include sensex" + "ok".
 Logic:
-  - /Users/vivek/ICICI_Direct/MAC/aliases.md: added --include=funds_advisor.py to s.wk.u (Suresh VM) and o.wk.u (Oracle VM), right after funds_snapshot.py.
-  - /Users/vivek/ICICI_Direct/MAC/sync_master.sh: commits the already-present (uncommitted) matching change that added funds_advisor.py to WEEKLY_UPLOAD_OPTS and to copy_weekly_to_weekly_suresh().
+  - Colour every bot's Logs and log_single rows by their text with Google Sheets CONDITIONAL-FORMAT rules stored in the spreadsheet, not by painting each row from the bot.
+  - Zero API calls from the running bots and no bot code change (painting per row would double Sheets writes: nifty logged 87 rows on 19-11, retire 70 on 20-11).
+  - Colour map (first match wins): [FUNDS-RED/GREEN/YELLOW/GRAY] same tints as funds_advisor.LOG_ROW_COLORS; RED P&L=- / EMERGENCY / BROKER SL EXECUTED / ERROR / FAILED / REJECT / EXPIRED / WS-DEAD / NAKED; GREEN positive P&L / ENTRY CONFIRMED / TARGET HIT; AMBER TRAIL SL / DELTA ROLL / SQ OFF / SQUARE-OFF / EXIT_PENDING / WARNING / ENTRY CUTOFF / RETRY / BLOCKED; BLUE SIGNAL / CONFIRMED; GRAY [HOLD] / Started / initialized / TIME CHECK OK / Diagnostics / Outside trading / Market is closed.
 Explanation:
-  - weekly_trade.py imports funds_advisor (since 30-11-2026); every weekly upload path must carry it: s.u / o.u / all.u (sync_master.sh) and s.wk.u / o.wk.u (aliases).
+  - Each rule formula carries N("logcolor-v1") as a marker, so a re-run or --remove replaces only this script's rules; other rules on the tab are kept and keep priority.
+  - Per bot: 1 metadata read + 1 batch_update; each bot's own service_account.json; a missing tab is skipped, never created.
+  - Bots: selling, sell_index, retire, nifty, mod_rsi, weekly, sensex, whatsapp (weekly_suresh excluded: copy of weekly).
 Final code change:
-  - /Users/vivek/ICICI_Direct/MAC/aliases.md (s.wk.u, o.wk.u)
-  - /Users/vivek/ICICI_Direct/MAC/sync_master.sh (WEEKLY_UPLOAD_OPTS + copy list; change found uncommitted in the checkout)
-Verification: zsh -n aliases.md OK; sourced aliases show funds_advisor.py in s.wk.u and o.wk.u; bash -n sync_master.sh OK.
+  - /Users/vivek/ICICI_Direct/MAC/apply_log_colors.py (new): CLI `<bot ...> | --all`, `--dry-run`, `--remove`.
+  - Verified: py_compile + pyflakes clean; offline test 21 real log rows -> expected colour, delete/add index plan, autospec gspread dry-run writes 0 / real run 1 batch_update.
+  - Applied live to all 8 bots (Logs + log_single, 9 rules each; whatsapp has no log_single tab, skipped).
+  - Rendered check (last <=300 rows): every [FUNDS-*] row keeps its colour (mod_rsi + weekly: RED->RED, GREEN->GREEN, YELLOW->AMBER);
+    nifty Logs mostly coloured; selling/retire/sensex/whatsapp Logs mostly uncoloured (their own wording, e.g. [TR_SL_TRAIL_STEP] TRAIL:, [DRY MODE] ..., NEW_TRADE_DETECTED) -> word list to be extended separately.
+  - nifty first run: Rendered check of nifty Logs rows 187-587: BLUE 126, GREEN 96, AMBER 91, RED 68, uncoloured 20 (ENTRY LOCK ... NOT placed).
+
 
