@@ -1,11 +1,13 @@
-Date: 30-11-2026 09:49:22
-Query: "yes, add the GRAY rule for snapshot".
+Date: 02-12-2026 13:22:30
+Query: "improve '/Users/vivek/ICICI_Direct/MAC/Cross-Bot Trade Audit promt.md'" + "ok , replace them with a reusable placeholder like <DATE_1>, <DATE_2> (default: last 2 trading days) also add breee quota account wise statics, download 1 min data and other regural tasks status for 5 or 6 pm and morning 6 PM, session codes issues, memory issues VM etc".
 Logic:
-  - The daily FUNDS SNAPSHOT line (MARKET-OPEN / PRE-ENTRY / POST-ENTRY) showed AMBER because its "· blocked 47,549.62" field matched the AMBER word BLOCKED. It is routine info, so it gets its own GRAY rule placed right after the [FUNDS-*] tags, before RED/GREEN/AMBER.
+  - Aligned the cross-bot audit prompt with /Users/vivek/ICICI_Direct/AGENTS.md (Sections 5, 6, 7, 8, 10, 12) and /Users/vivek/ICICI_Direct/memory/MEMORY.md.
+  - Replaced hardcoded dates with reusable `<DATE_1>, <DATE_2> (default: last 2 trading days)` placeholders, corrected log paths (added sell_index, weekly, Program_restart; removed derived-copy Bandu path; clarified dashboard as sheet-only), and added a Step 0 log-freshness gate so stale logs are never reported as clean.
 Explanation:
-  - First match wins, so real "BLOCKED" rows, P&L=- and WARNING rows keep their colours; only rows containing "FUNDS SNAPSHOT" change.
+  - Added dedicated audit sections and output tables for Breeze account-wise quota statistics (including the 4700/300 Vivek/Oracle2 split), session code/token issues, VM memory/resource health, and scheduled daily tasks (06:00 AM `com.vivek.spare_token` and 05:00–06:00 PM `com.vivek.evening_tasks`: `md.nb` 1-min download/resample, `fetchopt`, `md.bb_nb`, `all.d`, `extreme_break_whatif`).
+  - Added Antigravity file-tool rules (Section 5.1), `## PENDING` triage classification, and excluded derived copies from tables per Section 5.2.
 Final code change:
-  - /Users/vivek/ICICI_Direct/MAC/apply_log_colors.py: COLOR_RULES += ("FUNDS-SNAPSHOT", r"FUNDS SNAPSHOT", STYLE_GRAY) (10 rules).
-  - Verified: pyflakes clean; offline 5 sample rows -> expected colour; re-applied --all (10 sheets, 10 rules per tab; whatsapp Logs only); live: every FUNDS SNAPSHOT row GRAY on weekly, mod_rsi, nifty (3), sell_index, weekly_suresh, algo_suresh.
+  - Updated `/Users/vivek/ICICI_Direct/MAC/Cross-Bot Trade Audit promt.md`.
+  - Verified: file read back and checked against `/Users/vivek/ICICI_Direct/AGENTS.md` and `/Users/vivek/ICICI_Direct/memory/macos-scheduled-launchagents.md` (all paths and task names match).
 
 
