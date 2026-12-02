@@ -1,13 +1,19 @@
-Date: 02-12-2026 13:22:30
-Query: "improve '/Users/vivek/ICICI_Direct/MAC/Cross-Bot Trade Audit promt.md'" + "ok , replace them with a reusable placeholder like <DATE_1>, <DATE_2> (default: last 2 trading days) also add breee quota account wise statics, download 1 min data and other regural tasks status for 5 or 6 pm and morning 6 PM, session codes issues, memory issues VM etc".
+Date: 02-12-2026 13:25:59
+Query: improve prompt? '/Users/vivek/ICICI_Direct/MAC/Cross-Bot Trade Audit promt.md'
+Approval: User replied "ok" to the proposed revision on 02-12-2026.
 Logic:
-  - Aligned the cross-bot audit prompt with /Users/vivek/ICICI_Direct/AGENTS.md (Sections 5, 6, 7, 8, 10, 12) and /Users/vivek/ICICI_Direct/memory/MEMORY.md.
-  - Replaced hardcoded dates with reusable `<DATE_1>, <DATE_2> (default: last 2 trading days)` placeholders, corrected log paths (added sell_index, weekly, Program_restart; removed derived-copy Bandu path; clarified dashboard as sheet-only), and added a Step 0 log-freshness gate so stale logs are never reported as clean.
+  - Require explicit IST dates, completed exchange sessions, separate Binance calendar days, and evidence-based coverage classification.
+  - Separate observed historical events from unverified live state and suspected code defects; require master-source tracing for logic claims.
 Explanation:
-  - Added dedicated audit sections and output tables for Breeze account-wise quota statistics (including the 4700/300 Vivek/Oracle2 split), session code/token issues, VM memory/resource health, and scheduled daily tasks (06:00 AM `com.vivek.spare_token` and 05:00–06:00 PM `com.vivek.evening_tasks`: `md.nb` 1-min download/resample, `fetchopt`, `md.bb_nb`, `all.d`, `extreme_break_whatif`).
-  - Added Antigravity file-tool rules (Section 5.1), `## PENDING` triage classification, and excluded derived copies from tables per Section 5.2.
+  - Prevent missing or stale downloaded logs from being treated as clean runs, counter snapshots from being presented as proven daily totals, and unexercised pending items from being confused with missing evidence.
+  - Preserve the existing bot scope, exclusions, quota split, scheduled-task audit categories, and approval boundary.
+  - Make the read-only boundary explicit, defer saved PNG documentation to separate approval, and require diagram-first reporting with evidence, confidence, impact, and next verification.
 Final code change:
-  - Updated `/Users/vivek/ICICI_Direct/MAC/Cross-Bot Trade Audit promt.md`.
-  - Verified: file read back and checked against `/Users/vivek/ICICI_Direct/AGENTS.md` and `/Users/vivek/ICICI_Direct/memory/macos-scheduled-launchagents.md` (all paths and task names match).
-
+  - Updated /Users/vivek/ICICI_Direct/MAC/Cross-Bot Trade Audit promt.md only; documentation-only change, no bot or infrastructure behavior changed.
+Verification:
+  - Reviewed the full prompt diff for consistency with the approved proposal and /Users/vivek/ICICI_Direct/AGENTS.md.
+  - git diff --check passed in /Users/vivek/ICICI_Direct/MAC/.
+  - Searched /Users/vivek/ICICI_Direct/MAC/Cross-Bot Trade Audit promt.md for all audit/output sections and superseded wording; all nine audit steps remain, output lists four pending statuses, and obsolete stale-log/clean-result instructions are removed.
+  - Python syntax, pyflakes, signature, import, and bot smoke checks are not applicable: no executable code changed or ran.
+  - No audit, sync, deployment, remote command, or live-system change was performed.
 

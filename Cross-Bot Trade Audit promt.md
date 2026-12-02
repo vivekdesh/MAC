@@ -1,14 +1,59 @@
 PROJECT: ICICI_Direct — Cross-Bot Trade & Infra Audit
 PATH: /Users/vivek/ICICI_Direct/
-SCOPE: 9 VM-logged bots (+ dashboard & scheduled tasks), 2 days (<DATE_1>, <DATE_2> — default: last 2 trading days), read-only
+SCOPE: 9 VM-logged bots (+ dashboard & scheduled tasks), <DATE_1>, <DATE_2> (default: last 2 completed trading sessions; Binance: last 2 completed calendar days), read-only
 DOMAIN: trading-bot / infrastructure
 
 PRE-FLIGHT (per /Users/vivek/ICICI_Direct/AGENTS.md):
 - Read /Users/vivek/ICICI_Direct/AGENTS.md and /Users/vivek/ICICI_Direct/memory/MEMORY.md
   (`## PENDING (check first)`, `## ALL BOTS`, and bot sections) before starting.
-- In Antigravity: use built-in file/search tools (`read_file`, `list_dir`, `grep_search`)
+- In Antigravity: use built-in file/search tools (`view_file`, `list_dir`, `grep_search`)
   on /Users/vivek/ICICI_Direct/Google/ — never shell one-liners (`python3 -c`, etc.).
 - Summarize large logs via search/line-ranges; do not dump full logs into context.
+
+DATE & SCOPE RESOLUTION:
+- Before auditing, state the two target dates explicitly in Asia/Kolkata.
+- If dates are omitted, use the last two completed trading sessions for the
+  relevant exchange; verify the calendar from available authoritative evidence.
+  Treat Binance separately because it trades every calendar day.
+- Do not treat today's unfinished session as complete. If the calendar cannot
+  be verified, state the uncertainty rather than silently assuming weekdays.
+- Use the listed bot scope; do not discover and add unrelated projects.
+- Treat schedules, limits, configurations, and memory entries as expectations
+  to verify, not proof of current behavior.
+
+EVIDENCE & COVERAGE:
+- For each bot/date, record the absolute source path, earliest/latest in-scope
+  event timestamps, relevant gaps, and available rotation/archive files.
+- File mtime indicates copy activity, not trading-session coverage.
+- Classify coverage as COMPLETE, PARTIAL, MISSING, or STALE. Explain the basis:
+  COMPLETE = evidence covers the expected operating window without material gaps;
+  PARTIAL = some target-date evidence exists but material gaps remain;
+  MISSING = no target-date evidence is available;
+  STALE = the available copy ends before the target window.
+  If both MISSING and STALE apply, record MISSING for the date and STALE for the copy.
+- A missing date is an evidence gap; do not assume a sync can recover it.
+- Local downloaded logs establish historical observations only. Current VM
+  health, deployment identity, live positions, and live sheet state remain
+  UNVERIFIED unless directly supported by evidence available in this pass.
+- Logs establish what was recorded. For a suspected logic defect, inspect
+  the relevant master source under /Users/vivek/ICICI_Direct/ and cite its
+  absolute path and line numbers. Never review downloaded .py copies as master.
+- Current master behavior does not prove which version ran during the incident.
+- Separate CONFIRMED findings, SUSPECTED findings, EXPECTED behavior, and
+  INSUFFICIENT EVIDENCE. Absence of a log message is not proof of success.
+
+COUNTERS & RECONCILIATION:
+- Identify account/VM scope, counter timestamp, reset boundaries, and whether
+  counts are cumulative snapshots or individual events.
+- Never sum cumulative snapshots, duplicate log copies, or overlapping sources.
+- Compute remaining and percentage used only when counter and limit share
+  the same scope and period. Otherwise show N/A with the reason.
+- Do not infer a full-day total from the last observed counter.
+- For retry recovery rates, state numerator, denominator, and how attempts
+  were matched. If recovery cannot be linked, report counts and unknown outcomes.
+- Reconstruct each observable trade lifecycle, including carried-in positions,
+  partial fills, protection, exits, and unresolved states. Preserve unknowns.
+- Deduplicate repeated symptoms into one incident; retain occurrence counts.
 
 BOTS & LOG SOURCES (per Section 5 — logs from /Users/vivek/ICICI_Direct/Google/, never master code):
   - selling:         /Users/vivek/ICICI_Direct/Google/selling/
@@ -25,10 +70,10 @@ BOTS & LOG SOURCES (per Section 5 — logs from /Users/vivek/ICICI_Direct/Google
                      check only against sheet-related PENDING items if applicable)
 
 AUDIT STEPS:
-0. LOG FRESHNESS CHECK (run first):
-   - Check latest file mtimes and log timestamps in each bot folder above for <DATE_1>, <DATE_2>.
-   - If a bot lacks logs for a target date, mark it `STALE LOGS — needs <.d> sync` and do NOT
-     report it as "no issues found".
+0. LOG COVERAGE CHECK (run first):
+   - Apply EVIDENCE & COVERAGE to each bot/date before interpreting events.
+   - Check available rotations/archives before declaring evidence missing.
+   - Record unresolved gaps and the evidence needed; do not execute a sync.
 1. TRADE WALKTHROUGH per bot (<DATE_1>, <DATE_2>; check `app.log`, `websocketLogs.log`, and relevant logs):
    - Entries, exits, SL placements/modifications, manual/EOD square-offs
    - Any INV-1..INV-4 violations (absence-as-evidence, unknown-status-as-healthy,
@@ -36,7 +81,8 @@ AUDIT STEPS:
 2. ERRORS / EXCEPTIONS:
    - Tracebacks, unhandled exceptions, retries exhausted, `ERROR` / `CRITICAL` lines
 3. API QUOTA & ACCOUNT-WISE STATISTICS:
-   - Breeze account-wise stats: daily call count, limit, remaining, and % used per account & VM
+   - Breeze account-wise stats: proven daily total or explicitly labelled last observed
+     counter, limit, remaining, and % used per account & VM, subject to COUNTERS & RECONCILIATION
      (note Vivek + Oracle2 `70867240` deliberate 4700/300 VM split per Section 8.6; also Oracle1, Suresh, Bandu if logged),
      plus any 429 / "Quota exceeded" hits and `/dev/shm` counter resets
    - FYERS (`whatsapp`/SILVERM, SILMIN): rate-limit hits
@@ -64,20 +110,40 @@ AUDIT STEPS:
 7. PENDING MEMORY ITEMS (/Users/vivek/ICICI_Direct/memory/MEMORY.md):
    - Cross-check active `## PENDING` entries relevant to the bots/dates in scope against logs.
    - Classify each checked item as: `Verified & Ready to Close` | `Still Open (Unexercised)` |
-     `Newly Broken / Regressed`.
+     `Still Open (Insufficient Evidence)` | `Newly Broken / Regressed`.
+   - Recommend closure only when the documented acceptance condition is evidenced;
+     do not edit memory or equate an unexercised path with missing evidence.
 8. BINANCE (paper bot):
-   - Restart health, boot sequence, TF=120 config (since 30-11), max-on-roll, daily prune job status
+   - Restart health, boot sequence, expected TF=120 config (since 30-11; verify),
+     max-on-roll, daily prune job status
 
 OUTPUT FORMAT (per Section 6 — diagram first):
-1. Summary table: Bot | Log Freshness | Errors | Quota Hits | INV-1..4 | Pending Status
-2. Breeze Account-Wise Quota Table: Account / VM | Split / Limit | Calls Used | Remaining | 429s / Notes
-3. Scheduled Tasks & VM Health Table: Task / VM | Schedule | Last Run Status | Session / Memory Issues
-4. Per-bot findings table (only for bots with findings):
-   Date | Time | Bot | Severity | Pattern | Log file + line ref
-5. For any live-trading-impacting bug found: the 3-diagram treatment
-   (A. Sequence of events, B. Built-in decision flow, C. Intended vs actual) + real-value table
-6. `## PENDING` triage list (grouped by the 3 statuses above)
-7. Plain `"No issues found"` list for clean bots (only if logs are fresh for both dates; no padding)
+1. Compact scope/coverage diagram showing resolved dates and evidence gaps.
+2. Summary table: Bot | Date | Coverage | Errors | Quota Hits | INV-1..4 | Pending Status
+   Use UNVERIFIED where an invariant cannot be assessed from available evidence.
+3. Breeze Account-Wise Quota Table:
+   Date | Account / VM | Counter Time / Scope | Split / Limit | Calls Used / Basis | Remaining / % | 429s / Notes
+4. Scheduled Tasks & Historical VM Health Table:
+   Task / VM | Expected Schedule | Last Observed Run / Time | Session / Memory Evidence | Gaps
+5. Per-bot findings table (only for bots with findings):
+   ID | Date / Time | Bot | Severity | Confidence | Pattern / Count | Observed Impact | Evidence | Next Verification
+   Evidence must include absolute file path + line number/timestamp.
+6. For any live-trading-impacting bug found: the 3-diagram treatment
+   (A. Sequence of events, B. Built-in decision flow, C. Intended vs actual) + real-value table.
+   Mark unknown branches/values explicitly; do not invent a broker state or code path.
+7. `## PENDING` triage list (grouped by the 4 statuses above).
+8. Coverage limitations, followed by "No issues observed in available evidence"
+   for adequately covered bots only; no padding or claims of overall safety.
+
+READ-ONLY BOUNDARY:
+- Inspect existing local evidence and use connected read-only sources only
+  when needed. Do not run syncs, scheduled jobs, authentication refreshes,
+  broker initialization, bot imports, tests, or remote commands in this pass.
+- Do not modify code, configuration, sheets, memory, documentation, or git state.
+- Present required diagrams inline. If a finding triggers the saved-PNG
+  requirement in /Users/vivek/ICICI_Direct/AGENTS.md Section 6.5, identify the
+  required documentation follow-up and request approval before creating files.
+- Never print credentials, tokens, or authentication payloads.
 
 CONSTRAINTS:
 - Read-only. No code changes, no VM commands, no deploys in this pass.
@@ -86,7 +152,8 @@ CONSTRAINTS:
   copy has genuinely diverged from its master in a way sync won't resolve).
 - `sensex` / `sensex_suresh`: per /Users/vivek/ICICI_Direct/memory/feedback-sensex-out-of-radar-30-11.md,
   exclude `sensex`'s own errors from flagging (user request).
-- Use real values/timestamps from logs only — no illustrative numbers.
+- Use real values/timestamps from cited logs, code, or configuration only — no illustrative numbers.
+  Use N/A or UNVERIFIED when evidence is unavailable.
 
 VERIFICATION:
 - Every finding must cite an exact log file path + line number/timestamp.
@@ -94,5 +161,6 @@ VERIFICATION:
 
 APPROVAL:
   This is read-only analysis — proceeding is itself the "safe inspection" allowed
-  without prior approval per Section 0.3. Do NOT make any code/config changes
-  or run VM restart commands without a separate explicit approval step.
+  without prior approval per /Users/vivek/ICICI_Direct/AGENTS.md Section 0.3.
+  Follow READ-ONLY BOUNDARY throughout. Any remediation or saved documentation
+  requires a separate explicit approval step.

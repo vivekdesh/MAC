@@ -1,3 +1,22 @@
+Date: 02-12-2026 13:25:59
+Query: improve prompt? '/Users/vivek/ICICI_Direct/MAC/Cross-Bot Trade Audit promt.md'
+Approval: User replied "ok" to the proposed revision on 02-12-2026.
+Logic:
+  - Require explicit IST dates, completed exchange sessions, separate Binance calendar days, and evidence-based coverage classification.
+  - Separate observed historical events from unverified live state and suspected code defects; require master-source tracing for logic claims.
+Explanation:
+  - Prevent missing or stale downloaded logs from being treated as clean runs, counter snapshots from being presented as proven daily totals, and unexercised pending items from being confused with missing evidence.
+  - Preserve the existing bot scope, exclusions, quota split, scheduled-task audit categories, and approval boundary.
+  - Make the read-only boundary explicit, defer saved PNG documentation to separate approval, and require diagram-first reporting with evidence, confidence, impact, and next verification.
+Final code change:
+  - Updated /Users/vivek/ICICI_Direct/MAC/Cross-Bot Trade Audit promt.md only; documentation-only change, no bot or infrastructure behavior changed.
+Verification:
+  - Reviewed the full prompt diff for consistency with the approved proposal and /Users/vivek/ICICI_Direct/AGENTS.md.
+  - git diff --check passed in /Users/vivek/ICICI_Direct/MAC/.
+  - Searched /Users/vivek/ICICI_Direct/MAC/Cross-Bot Trade Audit promt.md for all audit/output sections and superseded wording; all nine audit steps remain, output lists four pending statuses, and obsolete stale-log/clean-result instructions are removed.
+  - Python syntax, pyflakes, signature, import, and bot smoke checks are not applicable: no executable code changed or ran.
+  - No audit, sync, deployment, remote command, or live-system change was performed.
+
 Date: 02-12-2026 13:22:30
 Query: "improve '/Users/vivek/ICICI_Direct/MAC/Cross-Bot Trade Audit promt.md'" + "ok , replace them with a reusable placeholder like <DATE_1>, <DATE_2> (default: last 2 trading days) also add breee quota account wise statics, download 1 min data and other regural tasks status for 5 or 6 pm and morning 6 PM, session codes issues, memory issues VM etc".
 Logic:
