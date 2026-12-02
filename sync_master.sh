@@ -86,6 +86,11 @@ get_target_config() {
             RESTART_AGENT_SERVICE="program-restart-oracle.service"
             DL_BASE="$LOCAL_ROOT/Google"
             ;;
+        "oracle2_adx18")
+            get_target_config "oracle2"
+            FOLDER_LIST="whatsapp/silver_adx18_paper:whatsapp/silver_adx18_paper"
+            RESTART_AGENT_SERVICE=""
+            ;;
         "oracle2")
             REMOTE_CONN="ubuntu@155.248.244.211:/home/ubuntu"
             KEY_FILE="$LOCAL_ROOT/Key/oracle2/ssh-key-2026-02-11.key"
