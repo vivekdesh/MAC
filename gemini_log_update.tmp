@@ -1,17 +1,7 @@
-Date: 03-12-2026 04:00:43
-
-query:
-"ok approved, go ahead including isolated sync target. run 2 lots paper only in Silver_ADX18_Paper, dont touch existing Silver tab or live bot and dont overload my Mac."
-
-logic and explanation:
-The standard Oracle2 upload maps the entire whatsapp folder and skips nested folders. A dedicated target is needed to deploy only the approved paper experiment while preserving every existing bot file and running process.
-
-final code change:
-Added exactly five lines in /Users/vivek/ICICI_Direct/MAC/sync_master.sh: target oracle2_adx18 inherits the Oracle2 connection/key, replaces FOLDER_LIST with whatsapp/silver_adx18_paper:whatsapp/silver_adx18_paper and clears RESTART_AGENT_SERVICE. Existing targets remain unchanged. The dedicated mapping includes neither Program_restart nor existing bot files and does not match the oracle2 kill-script upload branch.
-
-verification:
-bash -n passed. Sourced only the configuration/function prefix into a temporary offline check; target resolves to ubuntu@155.248.244.211:/home/ubuntu, exactly one new paper-folder mapping and an empty restart service. Actual isolated upload succeeded and transferred only rules.py, runner.py and sheet.py. Existing four live/scanner source SHA256 hashes and scanner PID remained unchanged. New paper tmux alone started and passed its heartbeat/resource smoke check. No large Mac workload, existing bot restart or broad VM sync was performed.
-
-approval:
-User explicitly approved this isolated sync target and deployment. Both log entries approved by the user at 03-12-2026 04:03:58 IST: "ok, approve both log entries, commit and push. dont run any heavy work or open Chrome on my Mac again.". Proceed with prepending to /Users/vivek/ICICI_Direct/MAC/change.txt, retaining /Users/vivek/ICICI_Direct/MAC/gemini_log_update.tmp, and committing/pushing only the intended sync/log files. Unrelated /Users/vivek/ICICI_Direct/MAC/SURESH_WEEKLY_SETUP_AND_CLONE_GUIDE.md and /Users/vivek/ICICI_Direct/MAC/__pycache__/ stay outside the commit.
+Date: 03-12-2026 19:02:55
+query: Never overload my Mac again; one backtest/data rebuild at a time with memory limits. User approved guard setup with "ok".
+logic: Shared exclusive lock, 2 GiB job-group RSS cap, 8 GiB conservative available-RAM requirement, normal pressure required, 0.5-second polling, 2-second supervisor heartbeat and sustained-swap stop.
+explanation: A separate private-group supervisor stops its supported foreground job on manager death; the manager stops the group on supervisor/probe/resource failure. No browser, Codex, live bot, user process, system setting or launch agent is changed. Existing direct launches are not intercepted; no daemonizing jobs are supported. Limits are sampled, not an instantaneous kernel RSS quota.
+final code change: Added /Users/vivek/ICICI_Direct/MAC/mac_research_guard.py, /Users/vivek/ICICI_Direct/MAC/tests/test_mac_research_guard.py and /Users/vivek/ICICI_Direct/MAC/MAC_RESEARCH_GUARD.md. Root policy/shared memory reference the required launcher.
+verification: 16 bounded tests passed, including RSS stop, cross-process lock exclusion, manager/supervisor death cleanup, pressure/swap/probe fault injection and VS Code prebuild-path false-positive regression. py_compile, pyflakes, import and call-signature checks passed. Real preflight refused pressure level 2. No heavy research workload launched.
 
