@@ -1,3 +1,10 @@
+Date: 04-12-2026 06:24:39
+query: delete paper (silver) adx18 sheet also all program instances, tmux and program transfers etc, check commits!!
+logic and explanation: Decommission only the isolated S3/ADX18 paper comparison and its dedicated transfer target; preserve live SilverM, its existing position, all unrelated services, and historical research spreadsheets.
+final code change: Removed only the five-line oracle2_adx18 target from /Users/vivek/ICICI_Direct/MAC/sync_master.sh. Original addition commit 5157603 remains in history. Regular Oracle2/live bot targets unchanged.
+verification: bash -n passed for /Users/vivek/ICICI_Direct/MAC/sync_master.sh; source search found no executable startup/transfer references; local/VM runner checks found none; VM paper directory absent; dedicated tmux absent; other VM tmux sessions remain; Sheets metadata confirms only the requested tab was removed. No heavy job or local browser was launched.
+approval: User explicitly requested deletion of the sheet, program instances, tmux and transfers on 04-12-2026; ongoing SilverM log/commit/push authorization. Live extension filter changes remain separate, unverified and uncommitted.
+
 Date: 03-12-2026 19:02:55
 query: Never overload my Mac again; one backtest/data rebuild at a time with memory limits. User approved guard setup with "ok".
 logic: Shared exclusive lock, 2 GiB job-group RSS cap, 8 GiB conservative available-RAM requirement, normal pressure required, 0.5-second polling, 2-second supervisor heartbeat and sustained-swap stop.
