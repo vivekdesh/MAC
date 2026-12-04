@@ -1,6 +1,7 @@
-Date: 04-12-2026 10:47:10
-query: "Audit as per '/Users/vivek/ICICI_Direct/MAC/Cross-Bot Trade Audit promt.md' today and yesterday!! If you need to improve the audit pump, you can do it if you feel there are some issues to be seen regularly, etc."
-logic: The 03-12 / 04-12 cross-bot audit revealed recurring blind spots: (1) whatsapp's silverm/line_break/nifty_paper logs live outside app.log, (2) Vivek VM bots all log shared-account WS: Order lines, (3) bare "429" grep matches millisecond timestamps (:429), and (4) com.vivek.spare_token (06:00) runs before Oracle2's token refresh (~06:21), plus md.nb can hit macOS Errno 11 deadlocks.
-explanation: Updated Steps 1, 3, and 6 of Cross-Bot Trade Audit promt.md so future audits automatically check all whatsapp sub-logs, filter shared-account WS order noise, use exact HTTP 429 patterns, compare spare_token against Oracle2's 06:21 refresh, and check md.nb for Errno 11.
-final code change: /Users/vivek/ICICI_Direct/MAC/Cross-Bot Trade Audit promt.md: updated Steps 1, 3, and 6 (+8/-4 lines).
+Date: 04-12-2026 10:57:32
+query: ok go ahead remove all these guards and memory restrictions!! keep one job at a time, then resume Nifty grids followed by Retire. don't change live bots/settings!!
+logic: Remove research resource interlocks and obsolete memory restrictions while preserving sequential execution with one worker.
+explanation: The user explicitly replaced the previous policy. Research is no longer gated by RSS, RAM, swap, pressure, watchdogs or shared locks. Existing research callers retain a no-op compatibility hook. No live bot or setting is changed.
+final code change: Removed /Users/vivek/ICICI_Direct/MAC/mac_research_guard.py, its dedicated tests/documentation and task launch adapters; removed enforcement from research helpers; replaced Section 0.6 of /Users/vivek/ICICI_Direct/AGENTS.md and removed obsolete shared-memory restrictions.
+verification: Changed helper syntax and pyflakes passed; both helpers import and accept existing zero-argument calls; all 3 fresh-entry tests passed. Nifty resumed only after the option-data download process exited.
 
