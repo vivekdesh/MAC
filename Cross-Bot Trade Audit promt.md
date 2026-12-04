@@ -75,6 +75,8 @@ AUDIT STEPS:
    - Check available rotations/archives before declaring evidence missing.
    - Record unresolved gaps and the evidence needed; do not execute a sync.
 1. TRADE WALKTHROUGH per bot (<DATE_1>, <DATE_2>; check `app.log`, `websocketLogs.log`, and relevant logs):
+   - For `whatsapp`, also inspect `silverm_*.log`, `line_break_monitor_*.log`, and `nifty_paper/decisions.csv` alongside `app.log` / `app_single.log`.
+   - On Vivek VM (`selling`, `retire`, `nifty`, `sell_index`), all bots receive shared-account `WS: Order ... Executed` events; filter trade walkthroughs by each bot's own `ENTRY`/`EXIT`/`Results` markers rather than raw `WS: Order` lines.
    - Entries, exits, SL placements/modifications, manual/EOD square-offs
    - Any INV-1..INV-4 violations (absence-as-evidence, unknown-status-as-healthy,
      confirmation spacing < cache TTL, unvalidated price)
@@ -84,9 +86,9 @@ AUDIT STEPS:
    - Breeze account-wise stats: proven daily total or explicitly labelled last observed
      counter, limit, remaining, and % used per account & VM, subject to COUNTERS & RECONCILIATION
      (note Vivek + Oracle2 `70867240` deliberate 4700/300 VM split per Section 8.6; also Oracle1, Suresh, Bandu if logged),
-     plus any 429 / "Quota exceeded" hits and `/dev/shm` counter resets
+     plus any `HTTP 429` / `\[429\]` / `Quota exceeded` hits (avoid bare `429` which matches `:429` ms timestamps) and `/dev/shm` counter resets
    - FYERS (`whatsapp`/SILVERM, SILMIN): rate-limit hits
-   - Google Sheets API: 429/500/502/503/504, quota-exceeded, retry/backoff success rate
+   - Google Sheets API: `HTTP 429`/500/502/503/504, `Quota exceeded`, retry/backoff success rate
      (judge against Section 7.1 60s stagger)
    - WebSocket pub/sub: subscribe refusals, "Subscribed" vs actual tick flow mismatches,
      WS-dead detection, reconnect storms
@@ -100,9 +102,11 @@ AUDIT STEPS:
      crashes or restart loops across VMs (check bot logs + `/Users/vivek/ICICI_Direct/Google/Program_restart/`)
 6. SCHEDULED DAILY TASKS STATUS (Morning 06:00 AM + Evening 05:00–06:00 PM):
    - 06:00 AM (`com.vivek.spare_token` / `/Users/vivek/ICICI_Direct/MAC/run_spare_token.sh`):
-     `update_spare_credentials.py` run status & both `spare_credentials.json` copies updated
+     `update_spare_credentials.py` run status & both `spare_credentials.json` copies updated;
+     compare the fetched token in `/Users/vivek/ICICI_Direct/logs/spare_token_run.log` against the latest
+     `Vivek` token in `/Users/vivek/ICICI_Direct/Google/Program_restart/restart_agent_oracle2_vm.log` (~06:21 AM) to catch 06:00 vs 06:21 stale-token races
    - 05:00–06:00 PM (`com.vivek.evening_tasks` / `/Users/vivek/ICICI_Direct/MAC/run_evening_tasks.sh`):
-     - 1-min spot/futures data download & local resampling (`md.nb` / `/Users/vivek/Documents/nifty/market_data_bot/market_data_bot.py`)
+     - 1-min spot/futures data download & local resampling (`md.nb` / `/Users/vivek/Documents/nifty/market_data_bot/market_data_bot.py`; check `/Users/vivek/ICICI_Direct/logs/market_data_bot_background.log` for `Errno 11` / `Resource deadlock`)
      - `fetchopt` (option quotes extraction, watchdog timeouts)
      - `md.bb_nb` (Binance market data)
      - `all.d` (`sync_master.sh all_d` VM log/code pull)
