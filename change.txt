@@ -1,3 +1,9 @@
+Date: 04-12-2026 10:27:45
+query: "sir this rule is wrong Free RAM is now 3.39 GiB, and the safety rule needs 8 GiB before a backtest may start. remove it from instruction" -> "Remove completely".
+logic: mac_research_guard.py refused the mod_rsi A/B backtests with "Available RAM 3.39 GiB; 8.00 GiB required". It counts only free + inactive + speculative pages; macOS keeps ~6 GiB in the compressor, so with Chrome open the figure sits at 3-4 GiB and the 8 GiB floor blocked normal days. The floor lived in two places: /Users/vivek/ICICI_Direct/AGENTS.md section 0.6 (text) and MIN_AVAILABLE in the guard (enforcement, at launch and every check while running).
+explanation: Floor removed completely (user choice over lowering to 2 GiB). Still enforced: 2 GiB job process-tree RSS cap, normal macOS memory pressure (level 1) at launch and during the run, sustained swap-growth stop, shared lock, never auto-restart. available_gib is still measured and reported.
+final code change: /Users/vivek/ICICI_Direct/MAC/mac_research_guard.py: MIN_AVAILABLE = 8 * GIB -> 0 (comment says why). /Users/vivek/ICICI_Direct/MAC/tests/test_mac_research_guard.py: test_low_headroom_is_refused -> test_low_headroom_alone_is_allowed (3 GiB at pressure 1 -> no violation). /Users/vivek/ICICI_Direct/AGENTS.md 0.6: "Require at least 8 GiB available RAM" -> "Require normal macOS memory pressure" (+ removal note); stop condition "available RAM falls below 8 GiB" removed (root folder is not a git repo, no commit). /Users/vivek/ICICI_Direct/memory/mac-research-resource-safety.md updated. Verified: py_compile + pyflakes clean; tests/test_mac_research_guard.py 16 tests OK; --check now refuses only on memory pressure (2 = warning at 10:27), not on free RAM.
+
 Date: 04-12-2026 07:30:50
 query: Deploy only SilverM; do not change other bots/settings.
 logic and explanation: Use the required /Users/vivek/ICICI_Direct/MAC/sync_master.sh while avoiding unrelated Oracle2 folders and service restarts.

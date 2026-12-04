@@ -19,7 +19,7 @@ from pathlib import Path
 
 GIB = 1024 ** 3
 MAX_RSS = 2 * GIB
-MIN_AVAILABLE = 8 * GIB
+MIN_AVAILABLE = 0   # free-RAM floor removed 04-12-2026 (user): macOS keeps ~6 GiB compressed, so 8 GiB blocked normal days; RSS cap, pressure and swap checks still enforce
 INTERVAL = 0.5
 HEARTBEAT_TIMEOUT = 2.0
 COMMAND_TIMEOUT = 1.0

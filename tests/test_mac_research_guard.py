@@ -24,8 +24,9 @@ class PolicyTests(unittest.TestCase):
     def test_memory_cap_includes_equal_boundary(self):
         self.assertIsNotNone(GUARD.violation(SAFE, rss=GUARD.MAX_RSS))
 
-    def test_low_headroom_is_refused(self):
-        self.assertIsNotNone(GUARD.violation(GUARD.Metrics(7 * GUARD.GIB, 1, 0)))
+    def test_low_headroom_alone_is_allowed(self):
+        # Free-RAM floor removed 04-12-2026: low headroom at normal pressure no longer refuses.
+        self.assertIsNone(GUARD.violation(GUARD.Metrics(3 * GUARD.GIB, 1, 0)))
 
     def test_warning_pressure_is_refused(self):
         self.assertIsNotNone(GUARD.violation(GUARD.Metrics(12 * GUARD.GIB, 2, 0)))
