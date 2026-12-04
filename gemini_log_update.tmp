@@ -1,7 +1,7 @@
-Date: 04-12-2026 10:57:32
-query: ok go ahead remove all these guards and memory restrictions!! keep one job at a time, then resume Nifty grids followed by Retire. don't change live bots/settings!!
-logic: Remove research resource interlocks and obsolete memory restrictions while preserving sequential execution with one worker.
-explanation: The user explicitly replaced the previous policy. Research is no longer gated by RSS, RAM, swap, pressure, watchdogs or shared locks. Existing research callers retain a no-op compatibility hook. No live bot or setting is changed.
-final code change: Removed /Users/vivek/ICICI_Direct/MAC/mac_research_guard.py, its dedicated tests/documentation and task launch adapters; removed enforcement from research helpers; replaced Section 0.6 of /Users/vivek/ICICI_Direct/AGENTS.md and removed obsolete shared-memory restrictions.
-verification: Changed helper syntax and pyflakes passed; both helpers import and accept existing zero-argument calls; all 3 fresh-entry tests passed. Nifty resumed only after the option-data download process exited.
+Date: 04-12-2026 15:17:06
+query: Keep the Nifty candidate in memory and the daily cross-bot audit for 2-3 weeks; evaluate money saved or earned before proposing live deployment. Do not change live bots/settings.
+logic: Add a dated forward-review section to /Users/vivek/ICICI_Direct/MAC/Cross-Bot Trade Audit promt.md, with interim review 18-12-2026 and final review through 25-12-2026.
+explanation: Compare full baseline/candidate paths at equal costs and quantity, record rejected signals, avoided losses, missed profits, trades, drawdown and coverage. OPT5TO1 only. Incomplete paths remain unverified; adverse 2024 evidence remains a limitation. Daily read-only audits do not launch research or auto-deploy.
+final code change: Documentation only in /Users/vivek/ICICI_Direct/MAC/Cross-Bot Trade Audit promt.md. Shared pending note added at /Users/vivek/ICICI_Direct/memory/nifty-compass31-forward-review-04-12.md and indexed in /Users/vivek/ICICI_Direct/memory/MEMORY.md. No schedule, trading code, setting, broker call or deployment changed.
+verification: Reviewed exact diff and verified one review section, complete candidate paths and unchanged read-only boundary.
 

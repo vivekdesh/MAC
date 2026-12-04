@@ -69,6 +69,29 @@ BOTS & LOG SOURCES (per Section 5 — logs from /Users/vivek/ICICI_Direct/Google
   - dashboard:       Apps Script / Google Sheet UI (no /Users/vivek/ICICI_Direct/Google/dashboard/ log folder;
                      check only against sheet-related PENDING items if applicable)
 
+NIFTY COMPASS 31 FORWARD REVIEW (user approved 04-12-2026):
+- Review window: 04-12-2026 through 25-12-2026; interim review 18-12-2026.
+- Keep live Nifty and all other bots/settings unchanged. Candidate: fresh-entry-only
+  completed normal 5-minute spot EMA31 / ATR14 x1.5 gate; live signal remains 10 minutes.
+- During each daily audit, compare baseline and candidate full trade paths using
+  available completed-session data, OPT5TO1 option prices only, identical quantity,
+  costs and slippage. Do not infer candidate P&L by merely deleting live trades.
+- Record each rejected BUY/SELL signal, decision time, completed candle time,
+  EMA31, ATR14, directional extension, reason, and subsequent baseline/candidate
+  trades. Deduplicate signals across overlapping audit dates.
+- Report daily and cumulative net P&L, candidate-minus-baseline, avoided losses,
+  missed profits, trades, maximum trade-equity drawdown and data coverage. Show
+  floating drawdown separately when supported; mark unavailable values UNVERIFIED.
+- If the read-only audit cannot reconstruct both paths, report the gap and propose
+  a separate sequential research replay; do not launch jobs or change live behavior.
+- At 2-3 weeks review evidence, costs, missed winners and sample size. Retain the
+  adverse 2024 result as a limitation; short-window profit alone is not validation.
+  Any deployment requires a fresh explicit user approval; never auto-enable.
+- Candidate references:
+  /Users/vivek/ICICI_Direct/Results/nifty/NIFTY_SENSEX_WEEKLY_PNL_2024-2026.xlsx
+  /Users/vivek/ICICI_Direct/Results/Monthly_Income_Blueprint_All_Engines_Jan2025_Nov2026_best4.xlsx
+  /Users/vivek/ICICI_Direct/Results/research_grids/2026-12-04/nifty_best4/
+
 AUDIT STEPS:
 0. LOG COVERAGE CHECK (run first):
    - Apply EVIDENCE & COVERAGE to each bot/date before interpreting events.
