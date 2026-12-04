@@ -1,3 +1,10 @@
+Date: 04-12-2026 07:30:50
+query: Deploy only SilverM; do not change other bots/settings.
+logic and explanation: Use the required /Users/vivek/ICICI_Direct/MAC/sync_master.sh while avoiding unrelated Oracle2 folders and service restarts.
+final code change: Added oracle2_silver target mapping exactly /Users/vivek/ICICI_Direct/whatsapp/silver_extension.py, /Users/vivek/ICICI_Direct/whatsapp/silver_live.py and /Users/vivek/ICICI_Direct/whatsapp/silver_ledger.py to their existing /home/ubuntu/whatsapp/ destinations. No parameter/state/token files or other projects transfer.
+verification: bash -n passed; mappings reviewed; RESTART_AGENT_SERVICE is empty for this scoped target. Other targets unchanged.
+approval: User explicitly requested deploy and enable SilverM only.
+
 Date: 04-12-2026 06:24:39
 query: delete paper (silver) adx18 sheet also all program instances, tmux and program transfers etc, check commits!!
 logic and explanation: Decommission only the isolated S3/ADX18 paper comparison and its dedicated transfer target; preserve live SilverM, its existing position, all unrelated services, and historical research spreadsheets.
