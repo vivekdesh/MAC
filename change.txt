@@ -1,3 +1,14 @@
+Date: 06-12-2026 21:38:04
+query: "remove whatsapp and rokde from v.st!! thats overdue!!" + "go ahead, remove v.wa aliases too"
+logic: whatsapp/rokde moved to the Oracle2 VM long ago; v.st on the Vivek VM still checked them and always printed two false "NOT RUNNING" lines, and the v.wa* aliases still targeted the Vivek VM.
+explanation: v.all (restart all) also ran kill_whatsapp_google.sh on the Vivek VM, which could start a second whatsapp on the shared ICICI account. That step is removed too.
+final code change:
+- /Users/vivek/ICICI_Direct/MAC/remote_vivek.sh: SESSIONS_LIST drops whatsapp and rokde; the LOG FILE SIZES list is now retire selling nifty sell_index (was retire selling whatsapp); KILL_WHATSAPP, the "restart wa" usage line, the wa/whatsapp case and the whatsapp step in "restart all" are removed.
+- /Users/vivek/ICICI_Direct/MAC/aliases.md: removed v.wa, v.wa.y, v.wa.u, v.wa.d, v.wa.ur and the commented Vivek-VM whatsapp rsync block. The o2.wa / o2.wa.y aliases are unchanged.
+- /Users/vivek/ICICI_Direct/AGENTS.md section 8.2: the v.wa rows and the stale-alias note are removed (root folder, not a git repo).
+verification: bash -n remote_vivek.sh OK; zsh -n aliases.md OK; live v.st shows 6 sessions running and no whatsapp/rokde lines; "restart wa" now returns Invalid restart target.
+
+
 Date: 06-12-2026 20:52:00
 query: "keep it in memory so as we can test slippages vs live BOT as days progress also add all BOTs performances slippages or unknown factors vs backtester which is Live in '/Users/vivek/ICICI_Direct/MAC/Cross-Bot Trade Audit promt.md'" — approved with "ok, both".
 logic: The user's live mod_rsi study (35 trades with 1-min data, 02-11 to 03-12-2026) shows real slippage 0.56 pt/leg median and 0.71 mean, against the 0.50 pt/leg used in research. Each daily cross-bot audit should keep measuring this per bot as live days accumulate, and explain trades where live and backtest differ, without breaking the audit's read-only boundary.

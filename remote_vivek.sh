@@ -8,7 +8,6 @@ KEY_FILE="$HOME/.ssh/gcp_key"
 REMOTE_HOME="/home/deshpande_vivek"
 KILL_RET="$REMOTE_HOME/kill_retire_google.sh"
 KILL_SELL="$REMOTE_HOME/kill_selling_google.sh"
-KILL_WHATSAPP="$REMOTE_HOME/kill_whatsapp_google.sh"
 KILL_NIFTY="$REMOTE_HOME/kill_nifty_google.sh"
 KILL_INDEX_SELL="$REMOTE_HOME/kill_index_sell_google.sh"
 SETUP_SCRIPT="$REMOTE_HOME/create_TMS.sh"
@@ -19,7 +18,6 @@ usage() {
     echo "  status               Check Process Health (tmux_health)"
     echo "  restart ret [y|n]    Restart Retire Algo"
     echo "  restart sell [y|n]   Restart Selling Algo"
-    echo "  restart wa [y|n]     Restart Whatsapp"
     echo "  restart nifty [y|n]  Restart Nifty Algo"
     echo "  restart idx [y|n]    Restart index_sell (NIFTY/SENSEX option selling)"
     echo "  restart all [y|n]    Restart EVERYTHING"
@@ -34,7 +32,7 @@ SUB_CMD=$2
 ARG3=$3
 
 # Defined sessions list for reuse
-SESSIONS_LIST="sell_sin sell_trade ret_trade ret_sin whatsapp rokde nifty_trade index_sell"
+SESSIONS_LIST="sell_sin sell_trade ret_trade ret_sin nifty_trade index_sell"
 
 # --- TMUX HEALTH SCRIPT (EXACT ALIAS CODE) ---
 TMUX_HEALTH_CMD=' 
@@ -69,7 +67,7 @@ done
 
 echo ""
 echo "--- LOG FILE SIZES ---"
-find retire selling whatsapp -maxdepth 2 -name "*.log" -exec ls -lh {} + 2>/dev/null | awk "{print \$5, \$9}"
+find retire selling nifty sell_index -maxdepth 2 -name "*.log" -exec ls -lh {} + 2>/dev/null | awk "{print \$5, \$9}"
 echo "===================================================="
 '
 
@@ -90,9 +88,6 @@ case "$COMMAND" in
             echo "Executing kill_sell_google.sh..."
             ssh -i "$KEY_FILE" "$REMOTE_CONN" "printf '$CLEAR_LOGS\ny\ny\ny\ny\n' | bash $KILL_SELL"
 
-            echo "Executing kill_whatsapp_google.sh..."
-            ssh -i "$KEY_FILE" "$REMOTE_CONN" "printf '$CLEAR_LOGS\ny\ny\ny\ny\n' | bash $KILL_WHATSAPP"
-
             echo "Executing kill_nifty_google.sh..."
             ssh -i "$KEY_FILE" "$REMOTE_CONN" "printf '$CLEAR_LOGS\ny\ny\ny\ny\n' | bash $KILL_NIFTY"
 
@@ -102,7 +97,6 @@ case "$COMMAND" in
             case "$SUB_CMD" in
                 "ret"|"retire") TARGET_SCRIPT="$KILL_RET" ;; 
                 "sell") TARGET_SCRIPT="$KILL_SELL" ;; 
-                "wa"|"whatsapp") TARGET_SCRIPT="$KILL_WHATSAPP" ;; 
                 "nif"|"nifty") TARGET_SCRIPT="$KILL_NIFTY" ;;
                 "idx"|"index_sell") TARGET_SCRIPT="$KILL_INDEX_SELL" ;;
                 *) echo "❌ Invalid restart target: $SUB_CMD"; usage ;; 
