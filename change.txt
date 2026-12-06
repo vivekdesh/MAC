@@ -1,3 +1,12 @@
+Date: 06-12-2026 21:55:39
+query: "add index_sell to v.all"
+logic: v.all / v.all.y (remote_vivek.sh restart all) restarted retire, selling and nifty, but not index_sell, although index_sell also runs on the Vivek VM.
+explanation: added the same kill/restart call that v.idx already uses (kill_index_sell_google.sh, same printf answers), placed after nifty.
+final code change:
+- /Users/vivek/ICICI_Direct/MAC/remote_vivek.sh "restart all": new step "Executing kill_index_sell_google.sh..." running bash $KILL_INDEX_SELL.
+verification: bash -n OK; /home/deshpande_vivek/kill_index_sell_google.sh exists on the VM; v.all itself was not run (it would restart live bots).
+
+
 Date: 06-12-2026 21:38:04
 query: "remove whatsapp and rokde from v.st!! thats overdue!!" + "go ahead, remove v.wa aliases too"
 logic: whatsapp/rokde moved to the Oracle2 VM long ago; v.st on the Vivek VM still checked them and always printed two false "NOT RUNNING" lines, and the v.wa* aliases still targeted the Vivek VM.

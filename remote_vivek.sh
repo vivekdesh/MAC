@@ -91,6 +91,9 @@ case "$COMMAND" in
             echo "Executing kill_nifty_google.sh..."
             ssh -i "$KEY_FILE" "$REMOTE_CONN" "printf '$CLEAR_LOGS\ny\ny\ny\ny\n' | bash $KILL_NIFTY"
 
+            echo "Executing kill_index_sell_google.sh..."
+            ssh -i "$KEY_FILE" "$REMOTE_CONN" "printf '$CLEAR_LOGS\ny\ny\ny\ny\n' | bash $KILL_INDEX_SELL"
+
             echo "All kill scripts executed."
         else
             TARGET_SCRIPT=""
