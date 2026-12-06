@@ -92,6 +92,32 @@ NIFTY COMPASS 31 FORWARD REVIEW (user approved 04-12-2026):
   /Users/vivek/ICICI_Direct/Results/Monthly_Income_Blueprint_All_Engines_Jan2025_Nov2026_best4.xlsx
   /Users/vivek/ICICI_Direct/Results/research_grids/2026-12-04/nifty_best4/
 
+LIVE vs BACKTEST DRIFT — SLIPPAGE & UNKNOWN FACTORS (user request 06-12-2026, all bots):
+- Goal: as live days accumulate, measure per bot how far live fills and P&L drift from the
+  backtester, so the research slippage assumption (0.50 pt/leg) is checked by evidence.
+- Baseline (mod_rsi, user study, 02-11 → 03-12-2026, 35 trades with 1-min data):
+  median 0.56 pt/leg, mean 0.71 pt/leg; entries ~0.01-0.11, exits 0.33 median / 1.18 mean.
+  Source: /Users/vivek/ICICI_Direct/Results/mod_rsi/archive_winners_v1_v2/nov01_dec03_live_vs_bt_slippage.csv
+  Memory: /Users/vivek/ICICI_Direct/memory/live-vs-backtest-slippage-tracking-06-12.md
+- Method (read-only): for every live option trade, slippage = live fill vs the OPT5TO1 1-min
+  candle close before the fill (entry: live − close; exit: close − live; positive = cost).
+  Use the central parquet under /Users/vivek/Documents/nifty/data/index_options/. A trade
+  without that contract's candles is UNPRICED — count it, never estimate it.
+- Backtester per bot (existing outputs only; never re-run inside this audit):
+  selling   /Users/vivek/ICICI_Direct/Results/scripts/selling_backtest.py
+  retire    /Users/vivek/ICICI_Direct/Results/scripts/retire_backtest.py
+  nifty     /Users/vivek/ICICI_Direct/Results/scripts/nifty_backtest.py
+  sell_index /Users/vivek/ICICI_Direct/Results/scripts/sell_index_backtest.py
+  mod_rsi   /Users/vivek/ICICI_Direct/Results/scripts/mod_rsi_backtest.py (--mode live)
+  weekly    /Users/vivek/ICICI_Direct/Results/scripts/weekly_backtest.py
+  whatsapp  /Users/vivek/ICICI_Direct/Results/scripts/whatsapp_silverm_backtest.py (FYERS MCX; no OPT5TO1 — fills vs FYERS 1-min only)
+  binance   paper bot — no real fills; skip slippage, report N/A
+- Unknown factors to tag on each mismatched trade (one main tag, evidence cited):
+  MISSED_ENTRY | EXTRA_ENTRY | DIFFERENT_STRIKE | LATE_FILL | PARTIAL_FILL | STOP_GAP |
+  MANUAL_INTERVENTION | RESTART/OUTAGE | DATA_GAP | CODE_VERSION | UNEXPLAINED.
+- If a backtest replay is needed for the dates in scope, say so and give the exact command
+  for the user to run; do not launch it (READ-ONLY BOUNDARY, user runs long jobs).
+
 AUDIT STEPS:
 0. LOG COVERAGE CHECK (run first):
    - Apply EVIDENCE & COVERAGE to each bot/date before interpreting events.
@@ -143,6 +169,11 @@ AUDIT STEPS:
 8. BINANCE (paper bot):
    - Restart health, boot sequence, expected TF=120 config (since 30-11; verify),
      max-on-roll, daily prune job status
+9. LIVE vs BACKTEST DRIFT per bot (apply LIVE vs BACKTEST DRIFT above):
+   - Live trades, priced trades, entry / exit / round-trip slippage median and mean (pts and pts/leg).
+   - Matched trades: live net vs backtest net; unmatched trades with their factor tag.
+   - Cumulative since the bot's baseline date (mod_rsi 02-11-2026; other bots: first audit
+     that reports them), so the sample grows each run. Flag when the mean per leg exceeds 0.50.
 
 OUTPUT FORMAT (per Section 6 — diagram first):
 1. Compact scope/coverage diagram showing resolved dates and evidence gaps.
@@ -161,6 +192,8 @@ OUTPUT FORMAT (per Section 6 — diagram first):
 7. `## PENDING` triage list (grouped by the 4 statuses above).
 8. Coverage limitations, followed by "No issues observed in available evidence"
    for adequately covered bots only; no padding or claims of overall safety.
+9. Drift table: Bot | Period | Live / Priced trades | Entry slip med/mean | Exit slip med/mean |
+   Per-leg med/mean | Matched live net vs BT net | Top unknown factors | Cumulative per-leg mean
 
 READ-ONLY BOUNDARY:
 - Inspect existing local evidence and use connected read-only sources only
