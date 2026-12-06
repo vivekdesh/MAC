@@ -1,3 +1,14 @@
+Date: 06-12-2026 22:22:01
+query: "check bnc" -> "yes, remove bnc"
+logic: the bnc tmux session on the Oracle VM was an empty shell. The old binance bot stopped on 23-11 (last app.log line 11:33) and was replaced by the BTC paper bot in its own btc_opt session. o.st still expected a program in bnc and showed "DEAD or IDLE" every time.
+explanation: removed bnc from the o.st session list and from the VM tmux setup, and closed the idle bnc session (it held only bash, PID 1040).
+final code change:
+- /Users/vivek/ICICI_Direct/MAC/remote_oracle.sh: removed BINANCE_SESSION="bnc" and dropped it from SESSIONS_LIST.
+- VM /home/ubuntu/create_TMS_oracle.sh: removed setup_session "bnc" "binance" (backup at /home/ubuntu/create_TMS_oracle.sh.bak_06Dec26; this file has no master copy in MAC).
+- VM: tmux kill-session -t bnc.
+verification: bash -n on both scripts OK; live o.st shows 8 sessions and no warning lines; btc_opt is still running.
+
+
 Date: 06-12-2026 21:55:39
 query: "add index_sell to v.all"
 logic: v.all / v.all.y (remote_vivek.sh restart all) restarted retire, selling and nifty, but not index_sell, although index_sell also runs on the Vivek VM.

@@ -14,9 +14,8 @@ RESTART_BTC_OPT_SCRIPT="$REMOTE_BASE_DIR/binance/btc_opt_run.sh"   # BTC options
 UNIFIED_RESTART_SCRIPT="$REMOTE_BASE_DIR/kill_run_oracle.sh"
 SETUP_SCRIPT="$REMOTE_BASE_DIR/create_TMS_oracle.sh"
 # Defined sessions list for reuse
-BINANCE_SESSION="bnc"
 BTC_OPT_SESSION="btc_opt"
-SESSIONS_LIST="rsi_trade rsi_sin sell_1_trade sell_1_sin sen_trade sen_sin wk_trade $BINANCE_SESSION $BTC_OPT_SESSION"
+SESSIONS_LIST="rsi_trade rsi_sin sell_1_trade sell_1_sin sen_trade sen_sin wk_trade $BTC_OPT_SESSION"
 
 # --- TMUX HEALTH SCRIPT ---
 TMUX_HEALTH_CMD=' 
