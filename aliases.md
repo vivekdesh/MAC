@@ -84,7 +84,7 @@ alias v.sell.ur='v.sell.u && v.sell'
 alias v.nifty.ur='v.nifty.u && v.nifty'
 alias v.idx.ur='v.idx.u && v.idx'
 
-alias s.rsi.ur='s.rsi.u && s.rs'
+alias s.rsi.ur='s.rsi.u && s.rsi'
 alias s.sen.ur='s.sen.u && s.sen'
 
 alias o.rsi.ur='o.rsi.u && o.rsi'
@@ -97,8 +97,10 @@ alias o2.wa.ur='o2.u && o2.wa'
 
 # --- SURESH (AWS) ---
 alias s.st='bash "$SCRIPT_DIR/remote_suresh.sh" status'
-alias s.rs='bash "$SCRIPT_DIR/remote_suresh.sh" restart'          # Restart Algo
-alias s.rs.y='bash "$SCRIPT_DIR/remote_suresh.sh" restart y'      # Restart + Clear Logs
+alias s.rsi='bash "$SCRIPT_DIR/remote_suresh.sh" restart'         # Restart mod_rsi
+alias s.rsi.y='bash "$SCRIPT_DIR/remote_suresh.sh" restart y'     # Restart mod_rsi + Clear Logs
+alias s.rs='s.rsi'        # old name, kept so muscle memory still works
+alias s.rs.y='s.rsi.y'    # old name
 alias s.sen='bash "$SCRIPT_DIR/remote_suresh.sh" restart sensex'  # Restart Sensex
 alias s.sen.y='bash "$SCRIPT_DIR/remote_suresh.sh" restart sensex y'
 alias s.wk='bash "$SCRIPT_DIR/remote_suresh.sh" restart weekly'   # Restart Weekly

@@ -658,8 +658,8 @@ Google Sheet test rows:
 - `18` = `google_vm setup` = equivalent to `v.setup`
 - `19` = `oracle_vm status` = equivalent to `o.st`
 - `20` = `oracle_vm setup` = equivalent to `o.setup`
-- `21` = `suresh_vm all Y` = equivalent to `s.rs.y`
-- `22` = `suresh_vm all N` = equivalent to `s.rs`
+- `21` = `suresh_vm all Y` = equivalent to `s.rsi.y`
+- `22` = `suresh_vm all N` = equivalent to `s.rsi`
 - `23` = `suresh_vm status` = equivalent to `s.st`
 - `24` = `suresh_vm setup` = equivalent to `s.setup`
 

@@ -1,11 +1,10 @@
-Date: 06-12-2026 22:22:01
-query: "check bnc" -> "yes, remove bnc"
-logic: the bnc tmux session on the Oracle VM was an empty shell. The old binance bot stopped on 23-11 (last app.log line 11:33) and was replaced by the BTC paper bot in its own btc_opt session. o.st still expected a program in bnc and showed "DEAD or IDLE" every time.
-explanation: removed bnc from the o.st session list and from the VM tmux setup, and closed the idle bnc session (it held only bash, PID 1040).
+Date: 07-12-2026 11:45:00
+query: "i think we need to s.rs to s.rsi!!! standadisation sir" — Suresh mod_rsi restart was s.rs while every other mod_rsi alias is *.rsi (o.rsi, o.rsi.y, s.rsi.u, s.rsi.d, s.rsi.ur).
+logic: Rename the Suresh mod_rsi restart aliases to s.rsi / s.rsi.y; keep s.rs / s.rs.y as thin aliases to the new names so old habits still work; s.rsi.ur now calls s.rsi.
+explanation: Naming only. Each alias runs exactly the same remote_suresh.sh command as before ("restart" / "restart y"). Deploy for mod_rsi is now symmetric: o.rsi.ur and s.rsi.ur. Open a new terminal or `source ~/.zshrc` to load the names.
 final code change:
-- /Users/vivek/ICICI_Direct/MAC/remote_oracle.sh: removed BINANCE_SESSION="bnc" and dropped it from SESSIONS_LIST.
-- VM /home/ubuntu/create_TMS_oracle.sh: removed setup_session "bnc" "binance" (backup at /home/ubuntu/create_TMS_oracle.sh.bak_06Dec26; this file has no master copy in MAC).
-- VM: tmux kill-session -t bnc.
-verification: bash -n on both scripts OK; live o.st shows 8 sessions and no warning lines; btc_opt is still running.
-
+- /Users/vivek/ICICI_Direct/MAC/aliases.md: s.rs -> s.rsi, s.rs.y -> s.rsi.y (same commands); s.rs='s.rsi', s.rs.y='s.rsi.y' kept as old names; s.rsi.ur='s.rsi.u && s.rsi'.
+- /Users/vivek/ICICI_Direct/MAC/ubuntu_cheatsheet.md: Sheet test rows 21/22 now say s.rsi.y / s.rsi.
+- /Users/vivek/ICICI_Direct/AGENTS.md section 8.3 (root, not a git repo): table row s.rsi / s.rsi.y (old names noted).
+verification: zsh sourced aliases.md with stubbed bash/rsync: s.rs -> "remote_suresh.sh restart", s.rs.y -> "restart y", s.rsi.ur -> rsync to ubuntu@140.245.15.195:/home/ubuntu/mod_rsi/ then "restart".
 
