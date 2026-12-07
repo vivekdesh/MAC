@@ -1,10 +1,6 @@
-Date: 07-12-2026 11:45:00
-query: "i think we need to s.rs to s.rsi!!! standadisation sir" — Suresh mod_rsi restart was s.rs while every other mod_rsi alias is *.rsi (o.rsi, o.rsi.y, s.rsi.u, s.rsi.d, s.rsi.ur).
-logic: Rename the Suresh mod_rsi restart aliases to s.rsi / s.rsi.y; keep s.rs / s.rs.y as thin aliases to the new names so old habits still work; s.rsi.ur now calls s.rsi.
-explanation: Naming only. Each alias runs exactly the same remote_suresh.sh command as before ("restart" / "restart y"). Deploy for mod_rsi is now symmetric: o.rsi.ur and s.rsi.ur. Open a new terminal or `source ~/.zshrc` to load the names.
-final code change:
-- /Users/vivek/ICICI_Direct/MAC/aliases.md: s.rs -> s.rsi, s.rs.y -> s.rsi.y (same commands); s.rs='s.rsi', s.rs.y='s.rsi.y' kept as old names; s.rsi.ur='s.rsi.u && s.rsi'.
-- /Users/vivek/ICICI_Direct/MAC/ubuntu_cheatsheet.md: Sheet test rows 21/22 now say s.rsi.y / s.rsi.
-- /Users/vivek/ICICI_Direct/AGENTS.md section 8.3 (root, not a git repo): table row s.rsi / s.rsi.y (old names noted).
-verification: zsh sourced aliases.md with stubbed bash/rsync: s.rs -> "remote_suresh.sh restart", s.rs.y -> "restart y", s.rsi.ur -> rsync to ubuntu@140.245.15.195:/home/ubuntu/mod_rsi/ then "restart".
+Date: 07-12-2026 14:09:48
+query: Update /Users/vivek/ICICI_Direct/MAC/Cross-Bot Trade Audit promt.md to fix spare_token schedule (7 AM), clarify fetchopt vs options parquet rebuild, add proactive mid-day OPT5TO1 pricing & post-15:45 EOD 4-step pipeline, add date-range support, and use unified Live vs Backtester + OPT5TO1 slippage output tables.
+logic: Standardize Cross-Bot Trade Audit prompt instructions so every AI session uses the existing spare-account OPT5TO1 pricing (mid-day) and existing md.yb -> backtesters needs.csv -> fetch_option_contract_days.py --creds spare -> re-run backtesters pipeline (EOD / date ranges) without creating redundant systems.
+explanation: Updated DATE & SCOPE RESOLUTION (supports explicit <START_DATE> -> <END_DATE> ranges), LIVE vs BACKTEST DRIFT (documents mid-day spare_credentials.json in-memory OPT5TO1 pricing, post-15:45 EOD/date-range 4-step pipeline with 3x retry, and best7.xlsx reference), SCHEDULED DAILY TASKS STATUS (07:00 AM com.vivek.spare_token, fetchopt Log_backup clarification), and OUTPUT FORMAT (unified Engine Summary, Trade-Level Drift & Slippage, and Range Roll-up tables).
+final code change: Edited /Users/vivek/ICICI_Direct/MAC/Cross-Bot Trade Audit promt.md (+23/-7 lines).
 

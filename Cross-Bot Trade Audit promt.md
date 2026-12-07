@@ -11,7 +11,10 @@ PRE-FLIGHT (per /Users/vivek/ICICI_Direct/AGENTS.md):
 - Summarize large logs via search/line-ranges; do not dump full logs into context.
 
 DATE & SCOPE RESOLUTION:
-- Before auditing, state the two target dates explicitly in Asia/Kolkata.
+- Before auditing, state the target date(s) or explicit `<START_DATE> -> <END_DATE>` range in Asia/Kolkata.
+- If a date range is given (e.g., `01-12 to 07-12` or `last 5 days`), audit all trading sessions in that
+  range (note any days where local `Google/<bot>/app_DDMonYY.log` is missing, and use Google Sheet `Results` /
+  `All_Trades_Feed` read-only if needed for multi-day trade history).
 - If dates are omitted, use the last two completed trading sessions for the
   relevant exchange; verify the calendar from available authoritative evidence.
   Treat Binance separately because it trades every calendar day.
@@ -103,6 +106,17 @@ LIVE vs BACKTEST DRIFT — SLIPPAGE & UNKNOWN FACTORS (user request 06-12-2026, 
   candle close before the fill (entry: live − close; exit: close − live; positive = cost).
   Use the central parquet under /Users/vivek/Documents/nifty/data/index_options/. A trade
   without that contract's candles is UNPRICED — count it, never estimate it.
+- Proactive pricing & EOD pipeline (never build a separate system or extra Excel/Sheet tabs):
+  - Mid-day (live session before 15:45 IST): for already-closed trades, fetch 1-min spot/VIX +
+    5-min option candles in memory using ONLY `/Users/vivek/Documents/nifty/data/index_temp.nosync/spare_credentials.json`
+    (never touch live VM sessions or master parquets) and run `derive_1min_ohlc()` (`/Users/vivek/ICICI_Direct/weekly/option_1min_model.py`)
+    to compute exact `OPT5TO1` slippage + `0.50 pt/leg` fill benchmark.
+  - After 15:45 IST or for a completed date range (`<START_DATE> -> <END_DATE>`): run the existing 4-step
+    pipeline (with 3x retry on fetch): (1) `md.yb` (1-min spot/futures/VIX), (2) run `best7` backtesters with
+    `--start <START_DATE> --end <END_DATE>` to generate missing `needs.csv`, (3) `python3 /Users/vivek/ICICI_Direct/weekly/fetch_option_contract_days.py <needs.csv> --creds spare [--symbol sensex]`,
+    (4) re-run `best7` backtesters for full Live vs Backtest + `OPT5TO1` slippage across the entire range.
+- Reference blueprint for quantities, charges, and engine benchmarks:
+  `/Users/vivek/ICICI_Direct/Results/Monthly_Income_Blueprint_All_Engines_Jan2025_Nov2026_best7.xlsx`
 - Backtester per bot (existing outputs only; never re-run inside this audit):
   selling   /Users/vivek/ICICI_Direct/Results/scripts/selling_backtest.py
   retire    /Users/vivek/ICICI_Direct/Results/scripts/retire_backtest.py
@@ -149,14 +163,14 @@ AUDIT STEPS:
 5. VM MEMORY & RESOURCE ISSUES:
    - OOM kills, memory/swap pressure, disk-full errors, `/dev/shm` issues, unexpected tmux/process
      crashes or restart loops across VMs (check bot logs + `/Users/vivek/ICICI_Direct/Google/Program_restart/`)
-6. SCHEDULED DAILY TASKS STATUS (Morning 06:00 AM + Evening 05:00–06:00 PM):
-   - 06:00 AM (`com.vivek.spare_token` / `/Users/vivek/ICICI_Direct/MAC/run_spare_token.sh`):
+6. SCHEDULED DAILY TASKS STATUS (Morning 07:00 AM + Evening 05:00–06:00 PM):
+   - 07:00 AM (`com.vivek.spare_token` / `/Users/vivek/ICICI_Direct/MAC/run_spare_token.sh`):
      `update_spare_credentials.py` run status & both `spare_credentials.json` copies updated;
      compare the fetched token in `/Users/vivek/ICICI_Direct/logs/spare_token_run.log` against the latest
-     `Vivek` token in `/Users/vivek/ICICI_Direct/Google/Program_restart/restart_agent_oracle2_vm.log` (~06:21 AM) to catch 06:00 vs 06:21 stale-token races
+     `Vivek` token in `/Users/vivek/ICICI_Direct/Google/Program_restart/restart_agent_oracle2_vm.log` (~06:21 AM) to catch stale-token races
    - 05:00–06:00 PM (`com.vivek.evening_tasks` / `/Users/vivek/ICICI_Direct/MAC/run_evening_tasks.sh`):
      - 1-min spot/futures data download & local resampling (`md.nb` / `/Users/vivek/Documents/nifty/market_data_bot/market_data_bot.py`; check `/Users/vivek/ICICI_Direct/logs/market_data_bot_background.log` for `Errno 11` / `Resource deadlock`)
-     - `fetchopt` (option quotes extraction, watchdog timeouts)
+     - `fetchopt` (`extract_option_data.py` — scrapes sheet `Log_backup` quotes to CSV only; does NOT rebuild `/Users/vivek/Documents/nifty/data/index_options/` parquets)
      - `md.bb_nb` (Binance market data)
      - `all.d` (`sync_master.sh all_d` VM log/code pull)
      - `extreme_break_whatif` daily run (`VALIDATION CLEAN` / errors), if applicable
@@ -192,8 +206,10 @@ OUTPUT FORMAT (per Section 6 — diagram first):
 7. `## PENDING` triage list (grouped by the 4 statuses above).
 8. Coverage limitations, followed by "No issues observed in available evidence"
    for adequately covered bots only; no padding or claims of overall safety.
-9. Drift table: Bot | Period | Live / Priced trades | Entry slip med/mean | Exit slip med/mean |
-   Per-leg med/mean | Matched live net vs BT net | Top unknown factors | Cumulative per-leg mean
+9. Unified Live vs Backtester (`best7` engines) & `OPT5TO1` Slippage tables (for single day or `<START_DATE> -> <END_DATE>`):
+   - Engine Summary: Engine (`best7` script) | Qty (`Live` vs `best7`) | Live Closed Net | Live Open MTM | BT (period) Net | `best7` Typical Month & Latest Month
+   - Trade-Level Drift & Slippage: Bot | Date/Contract | Live Ent->Ext | `OPT5TO1` Ent->Ext | Entry Slip | Exit Slip | Per-Leg Slip | Live Net | BT (`0.5/leg`) Net | Diff | Factor Tag
+   - Range Roll-up (when multi-day): Bot | Live/Priced | Entry Slip Med/Mean | Exit Slip Med/Mean | Per-Leg Med/Mean | Matched Live vs BT Net | Top Unknown Factors
 
 READ-ONLY BOUNDARY:
 - Inspect existing local evidence and use connected read-only sources only
