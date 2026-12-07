@@ -112,11 +112,12 @@ LIVE vs BACKTEST DRIFT — SLIPPAGE & UNKNOWN FACTORS (user request 06-12-2026, 
     (never touch live VM sessions or master parquets) and run `derive_1min_ohlc()` (`/Users/vivek/ICICI_Direct/weekly/option_1min_model.py`)
     to compute exact `OPT5TO1` slippage + `0.50 pt/leg` fill benchmark.
   - After 15:45 IST or for a completed date range (`<START_DATE> -> <END_DATE>`): run the existing 4-step
-    pipeline (with 3x retry on fetch): (1) `md.yb` (1-min spot/futures/VIX), (2) run `best7` backtesters with
+    pipeline (with 3x retry on fetch): (1) `md.yb` (1-min spot/futures/VIX), (2) run `best8` backtesters with
     `--start <START_DATE> --end <END_DATE>` to generate missing `needs.csv`, (3) `python3 /Users/vivek/ICICI_Direct/weekly/fetch_option_contract_days.py <needs.csv> --creds spare [--symbol sensex]`,
-    (4) re-run `best7` backtesters for full Live vs Backtest + `OPT5TO1` slippage across the entire range.
-- Reference blueprint for quantities, charges, and engine benchmarks:
-  `/Users/vivek/ICICI_Direct/Results/Monthly_Income_Blueprint_All_Engines_Jan2025_Nov2026_best7.xlsx`
+    (4) re-run `best8` backtesters for full Live vs Backtest + `OPT5TO1` slippage across the entire range.
+- Reference blueprint for quantities, charges, and engine benchmarks (built on the R0-R3 per-date cut):
+  `/Users/vivek/ICICI_Direct/Results/Monthly_Income_Blueprint_All_Engines_Jan2025_Nov2026_best8.xlsx`
+  (Best7 kept for history; its nifty / selling / mod_rsi rows used a fixed 15:15 cut or none.)
 - Backtester per bot (existing outputs only; never re-run inside this audit):
   selling   /Users/vivek/ICICI_Direct/Results/scripts/selling_backtest.py
   retire    /Users/vivek/ICICI_Direct/Results/scripts/retire_backtest.py
@@ -131,6 +132,29 @@ LIVE vs BACKTEST DRIFT — SLIPPAGE & UNKNOWN FACTORS (user request 06-12-2026, 
   MANUAL_INTERVENTION | RESTART/OUTAGE | DATA_GAP | CODE_VERSION | UNEXPLAINED.
 - If a backtest replay is needed for the dates in scope, say so and give the exact command
   for the user to run; do not launch it (READ-ONLY BOUNDARY, user runs long jobs).
+
+BACKTEST SESSION REGIMES R0-R3 (user rule 08-12-2026, every backtester / grid / blueprint):
+- Every engine must use the SAME per-date session as the live bots. A fixed day-end on all dates is a bug.
+  | Regime | Dates                | Index bars for indicators     | F&O (options) trade until |
+  | R0     | before 03-08-2026    | 09:15-15:29 (end 15:30)        | 15:30                     |
+  | R1     | 03-08 .. 06-12-2026  | 09:15-15:14 (auction excluded) | 15:40                     |
+  | R2     | from 07-12-2026      | 09:15-15:29 (auction excluded) | 15:45                     |
+  | R3     | R2 expiry day        | as R2                          | expiring contract 15:30   |
+  There is no R4. Live helpers: index_session_mask / index_session_end_time / fno_session_end_time.
+- Index indicators (EMA, RSI, ATR, SuperTrend, HA, TTM, LB3 warm-up): bars only through the bot's live
+  `index_session_mask`. Never a fixed `15:14` / `15:15` / `15:30` cut, and never no cut (R1/R2 auction bars leak in).
+- Options: an OPT5TO1 1-min bar may be derived only from a 5-min option candle that ENDS by the date's index
+  session end; after that, price from the real 5-min candle ending at or before the order minute.
+  No fill or EOD price at or after `fno_session_end_time(date)` (R3: the expiring contract's 15:30).
+- Why: 08-12-2026 the fixed 15:15 cut dropped every R0 day's last bar. Retire ATR11 x1 edge fell from +1,27,592 to
+  +33,217 and Best8 (portfolio) fell Rs 2,68,202 vs Best7 once fixed. See
+  /Users/vivek/ICICI_Direct/memory/backtests-per-date-cas-cut-best8-08-12.md.
+- Known state 08-12-2026 (verify, do not assume): per-date in retire_backtest.py, nifty_backtest.py,
+  selling_backtest.py, nifty_selling_retire_grid.py, sweep_v2_alt_engines.py (mod_rsi TTM), mod_rsi LB3 via the
+  live engine; sell_index Best rows NOT verified; weekly uses fixed clock times only; whatsapp/SilverM is MCX (n/a).
+- IF NOT COMPLIANT -> PROMPT: if any backtester, grid or blueprint used in this audit lacks the per-date cut
+  (or the regime cannot be confirmed), report it as finding `BACKTEST_REGIME_DRIFT` and ASK THE USER before using
+  its figures. Do not report its live-vs-backtest drift numbers as valid until the user decides.
 
 AUDIT STEPS:
 0. LOG COVERAGE CHECK (run first):
@@ -188,6 +212,13 @@ AUDIT STEPS:
    - Matched trades: live net vs backtest net; unmatched trades with their factor tag.
    - Cumulative since the bot's baseline date (mod_rsi 02-11-2026; other bots: first audit
      that reports them), so the sample grows each run. Flag when the mean per leg exceeds 0.50.
+10. BACKTEST REGIME CHECK R0-R3 (apply BACKTEST SESSION REGIMES above, read-only):
+   - For every backtester listed under LIVE vs BACKTEST DRIFT and the blueprint's source runs, search the
+     master script for fixed cuts (`between_time`, `time(15, 14)`, `time(15, 15)`, `'15:14'`, `'15:15'`,
+     `SIGNAL_DATA_END`, `INDEX_DATA_END`, `SESSION_END_TIME`) and confirm it calls the live `index_session_mask`.
+   - Check option pricing: no OPT5TO1 bar from a candle past the index session end; latest exit per regime
+     < that date's F&O close (R0 15:30, R1 15:40, R2 15:45, R3 expiring 15:30).
+   - Any engine that fails or cannot be confirmed -> `BACKTEST_REGIME_DRIFT` finding + explicit question to the user.
 
 OUTPUT FORMAT (per Section 6 — diagram first):
 1. Compact scope/coverage diagram showing resolved dates and evidence gaps.
@@ -206,8 +237,10 @@ OUTPUT FORMAT (per Section 6 — diagram first):
 7. `## PENDING` triage list (grouped by the 4 statuses above).
 8. Coverage limitations, followed by "No issues observed in available evidence"
    for adequately covered bots only; no padding or claims of overall safety.
-9. Unified Live vs Backtester (`best7` engines) & `OPT5TO1` Slippage tables (for single day or `<START_DATE> -> <END_DATE>`):
-   - Engine Summary: Engine (`best7` script) | Qty (`Live` vs `best7`) | Live Closed Net | Live Open MTM | BT (period) Net | `best7` Typical Month & Latest Month
+9. Backtest regime table (step 10): Engine | Master script:line of the index cut | Per-date (Y/N) | Option-side
+   check | Latest exit R0 / R1 / R2 | Status (OK | BACKTEST_REGIME_DRIFT -> user asked)
+10. Unified Live vs Backtester (`best8` engines) & `OPT5TO1` Slippage tables (for single day or `<START_DATE> -> <END_DATE>`):
+   - Engine Summary: Engine (`best8` script) | Qty (`Live` vs `best8`) | Live Closed Net | Live Open MTM | BT (period) Net | `best8` Typical Month & Latest Month
    - Trade-Level Drift & Slippage: Bot | Date/Contract | Live Ent->Ext | `OPT5TO1` Ent->Ext | Entry Slip | Exit Slip | Per-Leg Slip | Live Net | BT (`0.5/leg`) Net | Diff | Factor Tag
    - Range Roll-up (when multi-day): Bot | Live/Priced | Entry Slip Med/Mean | Exit Slip Med/Mean | Per-Leg Med/Mean | Matched Live vs BT Net | Top Unknown Factors
 
