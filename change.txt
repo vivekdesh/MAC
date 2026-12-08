@@ -1,3 +1,9 @@
+Date: 08-12-2026 11:56:46
+query: weekly all-bot report: "When I fire this report, this should also be firing" (data download + backtest) -> approved phase 1
+logic: one command to fire the report from any shell.
+explanation: alias rpt runs /Users/vivek/ICICI_Direct/Results/dashboard/build_bot_report.py (after 15:45 IST or on a weekend/holiday; --dry-run lists downloads only; --edition month).
+final code change: /Users/vivek/ICICI_Direct/MAC/aliases.md new section "WEEKLY ALL-BOT REPORT" with alias rpt. Verified: zsh source of aliases.md -> alias rpt resolves.
+
 Date: 08-12-2026 04:31:59
 query: "change '/Users/vivek/ICICI_Direct/MAC/Cross-Bot Trade Audit promt.md' to include R0 to 3 in backtesting!! if not it will prompt and also in memory note or Agents.md!! R0 to 3!"
 logic: Backtests must cut bars per date like the live bots (R0 before 03-08-2026 index to 15:29 / F&O 15:30; R1 03-08..06-12 index to 15:14 / F&O 15:40; R2 from 07-12 index to 15:29 / F&O 15:45; R3 = R2 expiry day, expiring contract 15:30; no R4). The 08-12 fix (Results 4950995, Best8) showed a fixed 15:15 cut overstated retire, nifty, selling and mod_rsi results. The rule is now part of the audit and the master instructions, and a non-compliant engine must be raised to the user.

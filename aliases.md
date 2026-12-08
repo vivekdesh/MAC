@@ -417,6 +417,15 @@ alias md.nb='bash /Users/vivek/Documents/nifty/market_data_bot/run_market_data_b
 alias md.yb='bash /Users/vivek/Documents/nifty/market_data_bot/run_market_data_bot_foreground.sh'
 alias md.stop='pkill -f "/Users/vivek/Documents/nifty/market_data_bot/market_data_bot.py"'
 
+# === 📊 WEEKLY ALL-BOT REPORT (Results/dashboard/build_bot_report.py) ===
+# Run after 15:45 IST (or any time on a weekend / holiday). Downloads missing index / option /
+# SilverM data on the spare account, re-runs each bot's backtest at 0 slippage, writes
+# Results/dashboard/reports/YYYY/<date>_week.html + .pdf and latest.html / latest.pdf.
+#   rpt                 # normal run
+#   rpt --dry-run       # list downloads only, report to snapshots/
+#   rpt --edition month # first Saturday of the month
+alias rpt='python3 /Users/vivek/ICICI_Direct/Results/dashboard/build_bot_report.py'
+
 # === 📈 MARKET DATA BOT (BINANCE CRYPTO: BTC & ETH) ===
 alias md.bb='bash /Users/vivek/ICICI_Direct/binance/market_data_bot/run_binance_market_data_bot_background.sh --backup'
 alias md.bb_nb='bash /Users/vivek/ICICI_Direct/binance/market_data_bot/run_binance_market_data_bot_background.sh --no-backup'
