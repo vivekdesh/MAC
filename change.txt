@@ -1,3 +1,12 @@
+Date: 09-12-2026 14:11:13
+query: "Audit as per /Users/vivek/ICICI_Direct/MAC/Cross-Bot Trade Audit promt.md 8 dec and today upto 12:08 PM" -> "F1 ignore, d nifty SL bugs? OK" -> "f4 and 5?" -> "Go ahead, all three"
+title: F4 - Mac log splitter truncated an older day file when a printed table row started with a date
+logic: split_logs_by_date() in /Users/vivek/ICICI_Direct/MAC/sync_master.sh treated ANY line starting YYYY-MM-DD as a log record and wrote with awk "print > out", which truncates a file on first open. selling's app_single.log prints 1-minute candle tables whose rows start with a date ("2026-12-08 15:35:00  80.00" inside the 09-12 log), so each download reopened app_single_08Dec26.log and cut it to 4 table rows.
+explanation: A record now also needs the comma at column 20 ("HH:MM:SS,mmm"). Checked every log type the splitter handles in /Users/vivek/ICICI_Direct/Google/*/: all real records have it (e.g. mod_rsi app.log 12928/12928); only selling app_single.log had 110 dated table rows without it. Table rows now stay in the current day file as continuation lines. Mac-only, no VM deploy. Already-truncated selling single-leg day files (01-04, 07, 08 Dec) cannot be recovered; trades are still in app_<date>.log.
+final code change: /Users/vivek/ICICI_Direct/MAC/sync_master.sh split_logs_by_date awk: header test adds && substr($0, 20, 1) == "," plus a WHY comment.
+verification: bash -n OK; smoke test on a scratch copy of today's selling app_single.log with a planted 08Dec26 file: HEAD version truncates it to 4 table rows (bug reproduced), new version leaves it untouched and keeps the 4 rows in 09Dec26 (1323 lines).
+
+
 Date: 08-12-2026 11:56:46
 query: weekly all-bot report: "When I fire this report, this should also be firing" (data download + backtest) -> approved phase 1
 logic: one command to fire the report from any shell.

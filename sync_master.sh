@@ -252,8 +252,11 @@ split_logs_by_date() {
                 end_time = (folder == "whatsapp") ? "23:59:59" : "15:45:00";
             }
             {
-                # A line beginning "YYYY-MM-DD" checks date and market session time window.
-                if (substr($0, 1, 10) ~ /^[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]$/) {
+                # A log record "YYYY-MM-DD HH:MM:SS,mmm" checks date and market session time window.
+                # The comma at column 20 is required: a printed table row such as
+                # "2026-12-08 15:35:00  80.00" (selling candle dump) also starts with a date, and
+                # treating it as a record reopened an older day file with ">" and truncated it.
+                if (substr($0, 1, 10) ~ /^[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]$/ && substr($0, 20, 1) == ",") {
                     yy = substr($0, 3, 2);
                     mm = substr($0, 6, 2) + 0;
                     dd = substr($0, 9, 2);
