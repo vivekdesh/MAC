@@ -112,12 +112,17 @@ LIVE vs BACKTEST DRIFT — SLIPPAGE & UNKNOWN FACTORS (user request 06-12-2026, 
     (never touch live VM sessions or master parquets) and run `derive_1min_ohlc()` (`/Users/vivek/ICICI_Direct/weekly/option_1min_model.py`)
     to compute exact `OPT5TO1` slippage + `0.50 pt/leg` fill benchmark.
   - After 15:45 IST or for a completed date range (`<START_DATE> -> <END_DATE>`): run the existing 4-step
-    pipeline (with 3x retry on fetch): (1) `md.yb` (1-min spot/futures/VIX), (2) run `best8` backtesters with
+    pipeline (with 3x retry on fetch): (1) `md.yb` (1-min spot/futures/VIX), (2) run the live-rules backtesters (`best12` basis) with
     `--start <START_DATE> --end <END_DATE>` to generate missing `needs.csv`, (3) `python3 /Users/vivek/ICICI_Direct/weekly/fetch_option_contract_days.py <needs.csv> --creds spare [--symbol sensex]`,
-    (4) re-run `best8` backtesters for full Live vs Backtest + `OPT5TO1` slippage across the entire range.
+    (4) re-run the same backtesters for full Live vs Backtest + `OPT5TO1` slippage across the entire range.
 - Reference blueprint for quantities, charges, and engine benchmarks (built on the R0-R3 per-date cut):
-  `/Users/vivek/ICICI_Direct/Results/Monthly_Income_Blueprint_All_Engines_Jan2025_Nov2026_best8.xlsx`
-  (Best7 kept for history; its nifty / selling / mod_rsi rows used a fixed 15:15 cut or none.)
+  `/Users/vivek/ICICI_Direct/Results/Monthly_Income_Blueprint_All_Engines_Jan2025_Nov2026_best12.xlsx`
+  (Rs 86,91,800 for Jan 2025 - Nov 2026: completed option prices, 0.50 pt per fill in every option bot, SENSEX weekly ratio 0.5.
+  Best1 to Best11 are history: never quote them as current. Rule: /Users/vivek/ICICI_Direct/memory/use-best12-everywhere-10-12.md)
+- PRICE CHECK (10-12-2026): every backtester prints `PRICE CHECK <bot>: OK` or `NOT RELIABLE` (more than 1% of entries, in total or in
+  any year, met a missing option price) and stores `price_check` in summary.json. If NOT RELIABLE, report it as finding
+  `BACKTEST_PRICE_GAP` with the affected count and ASK THE USER before using its figures. On a short date range one or two gaps
+  already pass 1%: give the count, not only the percentage.
 - Backtester per bot (existing outputs only; never re-run inside this audit):
   selling   /Users/vivek/ICICI_Direct/Results/scripts/selling_backtest.py
   retire    /Users/vivek/ICICI_Direct/Results/scripts/retire_backtest.py
@@ -239,8 +244,8 @@ OUTPUT FORMAT (per Section 6 — diagram first):
    for adequately covered bots only; no padding or claims of overall safety.
 9. Backtest regime table (step 10): Engine | Master script:line of the index cut | Per-date (Y/N) | Option-side
    check | Latest exit R0 / R1 / R2 | Status (OK | BACKTEST_REGIME_DRIFT -> user asked)
-10. Unified Live vs Backtester (`best8` engines) & `OPT5TO1` Slippage tables (for single day or `<START_DATE> -> <END_DATE>`):
-   - Engine Summary: Engine (`best8` script) | Qty (`Live` vs `best8`) | Live Closed Net | Live Open MTM | BT (period) Net | `best8` Typical Month & Latest Month
+10. Unified Live vs Backtester (`best12` engines) & `OPT5TO1` Slippage tables (for single day or `<START_DATE> -> <END_DATE>`):
+   - Engine Summary: Engine (`best12` script) | Qty (`Live` vs `best12`) | Live Closed Net | Live Open MTM | BT (period) Net | `best12` Typical Month & Latest Month
    - Trade-Level Drift & Slippage: Bot | Date/Contract | Live Ent->Ext | `OPT5TO1` Ent->Ext | Entry Slip | Exit Slip | Per-Leg Slip | Live Net | BT (`0.5/leg`) Net | Diff | Factor Tag
    - Range Roll-up (when multi-day): Bot | Live/Priced | Entry Slip Med/Mean | Exit Slip Med/Mean | Per-Leg Med/Mean | Matched Live vs BT Net | Top Unknown Factors
 

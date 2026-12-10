@@ -1,3 +1,11 @@
+Date: 10-12-2026 20:39:27
+query: "even if ref of best12? /Users/vivek/ICICI_Direct/MAC/Cross-Bot Trade Audit promt.md" + "Yes, update it"
+logic: the audit prompt sent every audit to the Best8 blueprint, so live trades were compared with old figures.
+explanation: it now names Best12 (Rs 86,91,800) as the reference, says Best1 to Best11 are history, and adds the PRICE CHECK rule: a backtest marked NOT RELIABLE is reported as BACKTEST_PRICE_GAP and the user is asked before its figures are used. Best4 (Compass 31 review) and the Best8 incident note stay, they are history.
+final code change: /Users/vivek/ICICI_Direct/MAC/Cross-Bot Trade Audit promt.md (text only)
+verification: both paths named in the new text exist; no script changed.
+
+
 Date: 09-12-2026 14:11:13
 query: "Audit as per /Users/vivek/ICICI_Direct/MAC/Cross-Bot Trade Audit promt.md 8 dec and today upto 12:08 PM" -> "F1 ignore, d nifty SL bugs? OK" -> "f4 and 5?" -> "Go ahead, all three"
 title: F4 - Mac log splitter truncated an older day file when a printed table row started with a date
