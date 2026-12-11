@@ -1,7 +1,7 @@
-Date: 11-12-2026 15:07:43
-query: "Yes, commit and fix" (the two upload lists)
-logic: read_function.py now imports the new sheets_parameter_cache.py, but silver_priya and weekly are uploaded from explicit file lists that did not name it.
-explanation: Priya's bot (and weekly) would have stopped at the next restart with ModuleNotFoundError. The other bots upload their whole folder.
-final code change: /Users/vivek/ICICI_Direct/MAC/sync_master.sh: --include=sheets_parameter_cache.py in SILVER_PRIYA_UPLOAD_OPTS and WEEKLY_UPLOAD_OPTS.
-verification: bash -n; rsync dry runs list the file for both bots. Nothing was uploaded.
+Date: 11-12-2026 15:46:15
+query: "commit the Suresh weekly setup guide also"
+logic: the guide was written on 27-11-2026 and never committed.
+explanation: it records how the weekly bot was set up for Suresh and the checklist for cloning a bot to another account. Read before the commit: no keys, tokens or passwords.
+final code change: /Users/vivek/ICICI_Direct/MAC/SURESH_WEEKLY_SETUP_AND_CLONE_GUIDE.md added, text unchanged. No script changed.
+
 
