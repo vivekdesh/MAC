@@ -19,6 +19,10 @@ UPLOAD_OPTS="--exclude=backtest_ha_ema34/ --exclude=backtest_ha_ema34_selling/ -
 # those may reach ~/weekly on the VM, where running one by mistake could hit a live bot.
 WEEKLY_UPLOAD_OPTS="--include=weekly_trade.py --include=weekly_bot.py --include=entry_lock.py --include=breeze_connect_API.py --include=read_function.py --include=google_sheet_utils.py --include=api_coordinator.py --include=api_limit_state.py --include=ws_dead_alert.py --include=funds_snapshot.py --include=funds_advisor.py --include=account_book.py --include=loging_utilities.py --include=para.json --include=holidays.json --include=service_account.json --exclude=*"
 
+# silver_priya: Priya's SILVERM bot on the Oracle VM. There is no Mac folder of that name: its code IS the whatsapp folder,
+# sent as an explicit file list. silver_account.json and silver_paper/ live only on the VM and are never uploaded.
+SILVER_PRIYA_UPLOAD_OPTS="--include=silver_only.py --include=silver_live.py --include=silver_rule.py --include=silver_ledger.py --include=silver_gates.py --include=silver_tape.py --include=silver_extension.py --include=silver_limits.py --include=silver_sheet.py --include=fyers_silver_trade.py --include=whatsapp_scanner.py --include=scanner_signal.py --include=nifty_paper.py --include=nifty_rule.py --include=nifty_sheet.py --include=log_format.py --include=loging_utilities.py --include=read_function.py --include=google_sheet_utils.py --include=breeze_connect_API.py --include=api_coordinator.py --include=api_limit_state.py --include=para.json --include=service_account.json --include=silver_seed_candles.csv --include=silver_gates_passed.json --include=silver_priya_run.sh --include=silver_priya_requirements.txt --exclude=*"
+
 # Downloads are permissive (Get everything except junk)
 # We exclude .git and __pycache__ to keep it clean, but get all logs/txt/etc.
 # We also exclude apiLogs* (verbose Breeze SDK debug logs). They are large, grow
@@ -82,9 +86,14 @@ get_target_config() {
         "oracle_binance")
             REMOTE_CONN="ubuntu@80.225.215.187:/home/ubuntu"
             KEY_FILE="$LOCAL_ROOT/Key/oracle/ssh-key-2026-02-11.key"
-            FOLDER_LIST="binance:binance mod_rsi:mod_rsi selling_1:selling_1 sensex:sensex weekly:weekly nifty:nifty Program_restart:Program_restart shared_state:shared_state MAC/kill_run_oracle.sh:kill_run_oracle.sh mod_rsi/create_TMS_oracle.sh:create_TMS_oracle.sh"
+            FOLDER_LIST="binance:binance mod_rsi:mod_rsi selling_1:selling_1 sensex:sensex weekly:weekly silver_priya:silver_priya nifty:nifty Program_restart:Program_restart shared_state:shared_state MAC/kill_run_oracle.sh:kill_run_oracle.sh mod_rsi/create_TMS_oracle.sh:create_TMS_oracle.sh"
             RESTART_AGENT_SERVICE="program-restart-oracle.service"
             DL_BASE="$LOCAL_ROOT/Google"
+            ;;
+        "oracle_silver")
+            get_target_config "oracle_binance"
+            FOLDER_LIST="silver_priya:silver_priya"
+            RESTART_AGENT_SERVICE=""
             ;;
         "oracle2_silver")
             get_target_config "oracle2"
@@ -244,12 +253,12 @@ split_logs_by_date() {
 
         # Character classes (not {n} intervals) are used so this works with the
         # default macOS awk, which lacks interval-expression support.
-        # Filters each day's stacked log to market hours: 09:00:00 to 15:45:00 inclusive (or 23:59:59 for whatsapp).
+        # Filters each day's stacked log to market hours: 09:00:00 to 15:45:00 inclusive (or 23:59:59 for whatsapp and silver_priya).
         awk -v dir="$target_dir" -v base="$BASE_NAME" -v folder="$folder_name" '
             BEGIN {
                 split("Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec", mon, " ")
                 # whatsapp (MCX silver commodity) trades until 23:30/23:55; all other bots stop at 15:45:00
-                end_time = (folder == "whatsapp") ? "23:59:59" : "15:45:00";
+                end_time = (folder == "whatsapp" || folder == "silver_priya") ? "23:59:59" : "15:45:00";
             }
             {
                 # A log record "YYYY-MM-DD HH:MM:SS,mmm" checks date and market session time window.
@@ -308,6 +317,7 @@ run_sync() {
         local remote_sub=$(echo $mapping | cut -d':' -f2)
         
         local local_path="$LOCAL_ROOT/$local_sub"
+        [ "$local_sub" == "silver_priya" ] && local_path="$LOCAL_ROOT/whatsapp"   # code source only; downloads still go to $DL_BASE/silver_priya
         
         # Determine remote path parts
         local remote_user_host=$(echo $REMOTE_CONN | cut -d':' -f1)
@@ -377,6 +387,10 @@ run_sync() {
             if [ "$local_sub" == "weekly" ] || [ "$local_sub" == "weekly_suresh" ]; then
                 rsync -avz -e "ssh -i $KEY_FILE" \
                     $WEEKLY_UPLOAD_OPTS \
+                    "$local_src" "$remote_dest"
+            elif [ "$local_sub" == "silver_priya" ]; then
+                rsync -avz -e "ssh -i $KEY_FILE" \
+                    $SILVER_PRIYA_UPLOAD_OPTS \
                     "$local_src" "$remote_dest"
             else
                 rsync -avz -e "ssh -i $KEY_FILE" \

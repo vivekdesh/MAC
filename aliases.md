@@ -92,6 +92,7 @@ alias o.sell_1.ur='o.sell_1.u && o.sell_1'
 alias o.sen.ur='o.sen.u && o.sen'
 alias o.wk.ur='o.wk.u && o.wk'
 alias o.btc.ur='o.btc.u && o.btc'
+alias o.wa.ur='o.wa.u && o.wa'
 
 alias o2.wa.ur='o2.u && o2.wa'
 
@@ -128,6 +129,9 @@ alias o.sen.d='rsync -avz -e "ssh -i $HOME/ICICI_Direct/Key/oracle/ssh-key-2026-
 alias o.wk.u="rsync -avz -e \"ssh -i \$HOME/ICICI_Direct/Key/oracle/ssh-key-2026-02-11.key\" --include=weekly_trade.py --include=weekly_bot.py --include=entry_lock.py --include=breeze_connect_API.py --include=read_function.py --include=google_sheet_utils.py --include=api_coordinator.py --include=api_limit_state.py --include=ws_dead_alert.py --include=funds_snapshot.py --include=funds_advisor.py --include=account_book.py --include=loging_utilities.py --include=para.json --include=holidays.json --include=service_account.json --exclude='*' \$HOME/ICICI_Direct/weekly/ ubuntu@80.225.215.187:/home/ubuntu/weekly/"
 alias o.btc.u="rsync -avz -e \"ssh -i \$HOME/ICICI_Direct/Key/oracle/ssh-key-2026-02-11.key\" --include='btc_opt_*.py' --include=btc_opt_run.sh --include=BTC_backtesting/ --include=BTC_backtesting/code/ --include=btc_rule.py --include=btc_data.py --include=tests/ --include=test_btc_opt_paper.py --exclude='*' \$HOME/ICICI_Direct/binance/ ubuntu@80.225.215.187:/home/ubuntu/binance/"
 alias o.btc.d="rsync -avz -e \"ssh -i \$HOME/ICICI_Direct/Key/oracle/ssh-key-2026-02-11.key\" --include=btc_opt_paper/ --include='btc_opt_paper/***' --include='btc_opt_paper_*.log' --include=app.log --exclude='*' ubuntu@80.225.215.187:/home/ubuntu/binance/ \$HOME/ICICI_Direct/Google/binance/"
+# Priya's SILVERM bot: code comes from the whatsapp folder, downloads go to Google/silver_priya
+alias o.wa.u='bash "$SCRIPT_DIR/sync_master.sh" oracle_silver up'
+alias o.wa.d='bash "$SCRIPT_DIR/sync_master.sh" oracle_silver down'
 alias o.wk.d='rsync -avz -e "ssh -i $HOME/ICICI_Direct/Key/oracle/ssh-key-2026-02-11.key" --exclude=.git --exclude=__pycache__ --exclude=.DS_Store ubuntu@80.225.215.187:/home/ubuntu/weekly/ $HOME/ICICI_Direct/Google/weekly/'
 
 # --- BANDU (GCP) ---
@@ -202,6 +206,7 @@ alias o.sell_1='bash "$SCRIPT_DIR/remote_oracle.sh" restart selling_1' # Restart
 alias o.sen='bash "$SCRIPT_DIR/remote_oracle.sh" restart sensex'     # Restart Sensex
 alias o.wk='bash "$SCRIPT_DIR/remote_oracle.sh" restart weekly'      # Restart weekly
 alias o.btc='bash "$SCRIPT_DIR/remote_oracle.sh" restart btc_opt'     # Restart BTC options PAPER bot (tmux btc_opt)
+alias o.wa='bash "$SCRIPT_DIR/remote_oracle.sh" restart silver_priya'   # Restart Priya's SILVERM bot (tmux silver_priya). o2.wa = Vivek's
 
 # Oracle Hard Restarts (Clear Logs) - Add '.y'
 alias o.rsi.y='bash "$SCRIPT_DIR/remote_oracle.sh" restart rsi y'
@@ -210,9 +215,9 @@ alias o.sen.y='bash "$SCRIPT_DIR/remote_oracle.sh" restart sensex y'
 alias o.wk.y='bash "$SCRIPT_DIR/remote_oracle.sh" restart weekly y'
 
 # Oracle Combined Restarts (mod_rsi + Selling_1 + Sensex + Weekly + BTC paper)
-# o.btc has no .y form: it always keeps its logs and saved paper position.
-alias o.r='o.rsi && o.sell_1 && o.sen && o.wk && o.btc'
-alias o.r.y='o.rsi.y && o.sell_1.y && o.sen.y && o.wk.y && o.btc'
+# o.btc and o.wa have no .y form: both always keep their saved position (o.wa keeps two days of logs).
+alias o.r='o.rsi && o.sell_1 && o.sen && o.wk && o.btc && o.wa'
+alias o.r.y='o.rsi.y && o.sell_1.y && o.sen.y && o.wk.y && o.btc && o.wa'
 
 # --- ORACLE 2 (GCP) ---
 alias o2.st='bash "$SCRIPT_DIR/remote_oracle2.sh" status'

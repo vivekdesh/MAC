@@ -11,11 +11,12 @@ KEY_FILE="$HOME/ICICI_Direct/Key/oracle/ssh-key-2026-02-11.key"
 REMOTE_BASE_DIR="/home/ubuntu"
 RESTART_BINANCE_SCRIPT="$REMOTE_BASE_DIR/binance/kill_run.sh"
 RESTART_BTC_OPT_SCRIPT="$REMOTE_BASE_DIR/binance/btc_opt_run.sh"   # BTC options PAPER bot (own virtualenv)
+RESTART_SILVER_SCRIPT="$REMOTE_BASE_DIR/silver_priya/silver_priya_run.sh"   # Priya's SILVERM bot (own virtualenv)
 UNIFIED_RESTART_SCRIPT="$REMOTE_BASE_DIR/kill_run_oracle.sh"
 SETUP_SCRIPT="$REMOTE_BASE_DIR/create_TMS_oracle.sh"
 # Defined sessions list for reuse
 BTC_OPT_SESSION="btc_opt"
-SESSIONS_LIST="rsi_trade rsi_sin sell_1_trade sell_1_sin sen_trade sen_sin wk_trade $BTC_OPT_SESSION"
+SESSIONS_LIST="rsi_trade rsi_sin sell_1_trade sell_1_sin sen_trade sen_sin wk_trade $BTC_OPT_SESSION silver_priya"
 
 # --- TMUX HEALTH SCRIPT ---
 TMUX_HEALTH_CMD=' 
@@ -50,7 +51,7 @@ done
 
 echo ""
 echo "--- LOG FILE SIZES ---"
-find mod_rsi selling_1 binance sensex weekly -maxdepth 2 -name "*.log" -exec ls -lh {} + 2>/dev/null | awk "{print \$5, \$9}"
+find mod_rsi selling_1 binance sensex weekly silver_priya -maxdepth 2 -name "*.log" -exec ls -lh {} + 2>/dev/null | awk "{print \$5, \$9}"
 echo "============================================================"
 '
 
@@ -110,6 +111,9 @@ case "$COMMAND" in
         elif [[ "$PROJECT_NAME" == "btc_opt" || "$PROJECT_NAME" == "btc" ]]; then
             PROJECT_KEY="btc_opt"
             RESTART_SCRIPT="$RESTART_BTC_OPT_SCRIPT"
+        elif [[ "$PROJECT_NAME" == "silver_priya" || "$PROJECT_NAME" == "wa" ]]; then
+            PROJECT_KEY="silver_priya"
+            RESTART_SCRIPT="$RESTART_SILVER_SCRIPT"
         else
             echo "❌ Unknown project for restart: $PROJECT_NAME"
             exit 1

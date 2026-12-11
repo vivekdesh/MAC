@@ -1,3 +1,17 @@
+Date: 11-12-2026 10:57:11
+Query: "Yes, prepare it" / "including adding [control sheet Status_VM and Commands tabs] fast paramters for priya, tmux all.u all.d and o.wa??" / "no i want live!!"
+
+Logic & Explanation:
+- silver_priya has no Mac folder of its own: its code is the whatsapp folder, sent as an explicit list of 28 files. Downloads go to Google/silver_priya, logs split to 23:59 like whatsapp.
+- silver_account.json and silver_paper/ live only on the VM and are never uploaded.
+
+Final Code Change:
+- /Users/vivek/ICICI_Direct/MAC/sync_master.sh: silver_priya in the oracle_binance folder list, new target oracle_silver.
+- /Users/vivek/ICICI_Direct/MAC/remote_oracle.sh: restart silver_priya (or wa), status and kill lists.
+- /Users/vivek/ICICI_Direct/MAC/aliases.md: o.wa, o.wa.u, o.wa.d, o.wa.ur; o.r and o.r.y include o.wa.
+- Verification: bash -n / zsh -n, and an rsync dry run to the VM.
+
+
 Date: 10-12-2026 20:39:27
 query: "even if ref of best12? /Users/vivek/ICICI_Direct/MAC/Cross-Bot Trade Audit promt.md" + "Yes, update it"
 logic: the audit prompt sent every audit to the Best8 blueprint, so live trades were compared with old figures.
