@@ -1,3 +1,10 @@
+Date: 11-12-2026 15:51:21
+query: "update row 21 to 33 in the guide also"
+logic: rows were added to Status_VM after 27-11-2026, so Suresh_weekly moved from row 21 to row 33 (checked on the live sheet).
+explanation: the guide pointed to the wrong row.
+final code change: /Users/vivek/ICICI_Direct/MAC/SURESH_WEEKLY_SETUP_AND_CLONE_GUIDE.md: Status_VM (Row 21) is now (Row 33). No script changed.
+
+
 Date: 11-12-2026 15:46:15
 query: "commit the Suresh weekly setup guide also"
 logic: the guide was written on 27-11-2026 and never committed.

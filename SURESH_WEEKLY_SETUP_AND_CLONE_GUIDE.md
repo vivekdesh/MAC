@@ -37,7 +37,7 @@
    - `/Users/vivek/ICICI_Direct/MAC/remote_suresh.sh`, `/Users/vivek/ICICI_Direct/MAC/aliases.md`, `/Users/vivek/ICICI_Direct/algo_suresh/create_TMX_sur.sh`, `/Users/vivek/ICICI_Direct/algo_suresh/kill_rsi_sur.sh`: Added `wk_trade` tmux session and `s.wk` / `s.wk.y` / `s.wk.u` / `s.wk.d` / `s.wk.ur` commands.
    - Added `alias 5='tmux_ wk_trade'` to `/home/ubuntu/.bashrc` on Suresh VM.
    - `/Users/vivek/ICICI_Direct/weekly/read_function.py` & `/Users/vivek/ICICI_Direct/Program_restart/` (`agent_config.py`, `restart_agent.py`, `fast_parameter_handler.py`, `Status.gs`, `cloud_control/main.py`): Registered `("suresh_vm", "weekly")`.
-   - Master Sheet (`1vtvyqnWmt8ealS_XW8X2o5xM-CXXR6apyknfF8UP3MA`): Added `suresh_weekly` rows in `Status_VM` (Row 21), `Commands` (Rows 47-48), `Status` (Row 32), `Targets` (Row 13 updated + Row 26 added), `Stops` (Row 19), and pasted updated `Status.gs`.
+   - Master Sheet (`1vtvyqnWmt8ealS_XW8X2o5xM-CXXR6apyknfF8UP3MA`): Added `suresh_weekly` rows in `Status_VM` (Row 33), `Commands` (Rows 47-48), `Status` (Row 32), `Targets` (Row 13 updated + Row 26 added), `Stops` (Row 19), and pasted updated `Status.gs`.
 
 ---
 
