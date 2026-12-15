@@ -5,7 +5,7 @@ REMOTE_CONN="ubuntu@155.248.244.211"
 KEY_FILE="$HOME/ICICI_Direct/Key/oracle2/ssh-key-2026-02-11.key"
 REMOTE_BASE_DIR="/home/ubuntu"
 KILL_WHATSAPP="$REMOTE_BASE_DIR/kill_whatsapp_google.sh"
-SESSIONS_LIST="whatsapp rokde line_break ngrok"
+SESSIONS_LIST="whatsapp rokde line_break straddle ngrok"
 
 # --- TMUX HEALTH SCRIPT ---
 TMUX_HEALTH_CMD=' 
@@ -94,6 +94,19 @@ case "$COMMAND" in
                 tmux send-keys -t line_break 'cd /home/ubuntu/whatsapp' Enter; \
                 tmux send-keys -t line_break 'source ~/myenv/bin/activate' Enter; \
                 tmux send-keys -t line_break '/home/ubuntu/myenv/bin/python3 line_break_nifty_monitor.py' Enter"
+        elif [[ "$ARG2" == "straddle" || "$ARG2" == "str" ]]; then
+            echo "🔄 Restarting Straddle Live Bot on Oracle 2 VM..."
+            CLEAR_CMD=""
+            if [[ "$CLEAR_LOGS" =~ ^[Yy]$ ]]; then
+                CLEAR_CMD="> /home/ubuntu/whatsapp/straddle.log && echo 'Cleared straddle.log' &&"
+            fi
+            execute_remote "tmux kill-session -t straddle 2>/dev/null || true; \
+                $CLEAR_CMD \
+                tmux new-session -d -s straddle; \
+                tmux send-keys -t straddle 'clear' Enter; \
+                tmux send-keys -t straddle 'cd /home/ubuntu/whatsapp' Enter; \
+                tmux send-keys -t straddle 'source ~/myenv/bin/activate' Enter; \
+                tmux send-keys -t straddle '/home/ubuntu/myenv/bin/python3 straddle_live.py' Enter"
         elif [[ "$ARG2" == "all" ]]; then
             echo "🔄 Restarting ALL Bots (WhatsApp, Rokde, Line Break) on Oracle 2 VM..."
             execute_remote "printf '$CLEAR_LOGS\ny\ny\ny\ny\n' | bash $KILL_WHATSAPP"
