@@ -1,47 +1,85 @@
-Date: 16-12-2026 17:43:00
+Date: 16-12-2026 23:57:00
+Query: "what to be done, test / investigate throughly and fix" -> then "Apply both"
+       (follow-up to the 16-12-2026 cross-bot audit and the F-3 / SILVERM deploy)
 
-Query: "audit todays trade!! w.r.t. md file in MAC" -> then: "straddle not available
-needs to include!" / "F-3 Could not authenticate credentials on every WS re-subscribe,
-5x today root cause and Alias gap fix / Approve the 5 edits to the audit prompt and the
-SILVERM board-label check - ok"
+Logic and explanation
+---------------------
+Two confirmed defects in /Users/vivek/ICICI_Direct/MAC/remote_oracle2.sh silently leave
+live Oracle2 bots DEAD after a restart command. Both were reproduced non-destructively
+before any edit.
 
-Logic:
-The 16-12-2026 cross-bot audit was run from
-/Users/vivek/ICICI_Direct/MAC/Cross-Bot Trade Audit promt.md. The straddle bot
-(/Users/vivek/ICICI_Direct/whatsapp/straddle_live.py, own Oracle2 tmux session
-"straddle") appears NOWHERE in that prompt, nor in AGENTS.md. A strict reading of the
-prompt would therefore skip a LIVE 5-lot SENSEX bot entirely. It was audited on
-16-12 only because its log was found by hand in Google/whatsapp/.
-The prompt is the audit contract, so straddle is added to it as its own row.
+1. o2.lb / o2.rok -- pkill -f SELF-MATCH (kills the bot, never restarts it)
+   ssh host "<cmd>" is run by sshd as `bash -c '<cmd>'`, so the shell's own /proc cmdline
+   contains the whole command string -- including the `tmux send-keys ... python3
+   line_break_nifty_monitor.py` argument. `pkill -9 -f 'line_break_nifty_monitor.py'`
+   therefore matches TWO processes: the bot and that bash -c. pkill kills its own shell,
+   so every send-keys after the ';' never executes.
+     INVARIANT BROKEN:  pkill pattern must not appear in the killing command's own cmdline
+   Proof (pgrep, nothing killed):
+       849381 /home/ubuntu/myenv/bin/python vivek_rokde.py        <- the bot
+       853054 bash -c echo "what pkill -f 'vivek_rokde.py'...     <- itself
+   A hand-run of the same pattern returned SSH exit 255 and the tmux pane showed "Killed"
+   then a bare prompt. Real-world cost: line_break_nifty_monitor.py was killed at
+   21:19:11 on 16-12-2026 and stayed DOWN until 23:34:56 (2h 15m), unnoticed.
+   A bracket pattern ([l]ine_break...) was TESTED and REJECTED: the send-keys argument
+   still carries the filename unbracketed, so the regex matches the shell again.
+   FIX: drop pkill entirely and use `tmux kill-session`, exactly as the straddle branch
+   already does -- it takes the pane's processes with it and matches no command line.
+   These were the only two `pkill -f` call sites in any remote_*.sh (all were checked).
 
-Separately, MAC/remote_oracle2.sh already accepts `restart straddle|str` (line 97),
-but MAC/aliases.md had no o2.str alias, so the only way to restart straddle was by
-hand or via o2.all (which also bounces whatsapp and SILVERM).
+2. o2.wa / o2.all -- 6 prompts fed 5 answers (strands bots DEAD)
+   whatsapp/kill_whatsapp_google.sh KILLS 7 processes (app.py, executor.py,
+   vivek_whatsapp.py, vivek_rokde.py, whatsapp_scanner.py, line_break_nifty_monitor.py,
+   straddle_live.py) and then asks 6 questions with `read -n 1`. With `read -n 1` a
+   NEWLINE is consumed as its own empty answer, so printf '$CLEAR_LOGS\ny\ny\ny\ny\n'
+   answers only some prompts and skips the rest.
+   Verified on a 6-prompt replica:
+       OLD  printf 'n\ny\ny\ny\ny\n'  -> STARTED 2 of 5 (rokde, line_break only)
+       NEW  printf '%s' 'nyyyyy'      -> STARTED 5 of 5
+       NEW  printf '%s' 'yyyyyy'      -> STARTED 5 of 5  (clear-logs = y)
+   FIX: one character per prompt, no newlines: the clear-logs answer + 5 starts.
 
-Explanation:
-1. Audit prompt - straddle added in 5 places, no other behaviour changed:
-   - SCOPE: "9 VM-logged bots" -> "10 VM-logged bots".
-   - BOTS & LOG SOURCES: new `straddle` entry naming the shared Google/whatsapp/
-     folder, its own straddle_DDMonYY.log, its master code and the Straddle/ research
-     folder.
-   - AUDIT STEPS step 1: new bullet telling the auditor to reconstruct BOTH legs
-     (a CE/PE pair is ONE trade, a one-leg fill is a naked short), to read
-     straddle_state.json (losses_today, position, orphan_hedge, reconcile_block) and
-     straddle_trades.csv, and to count "Breeze Connect initialized successfully" /
-     "Live loop started" per session: more than 2-3 means the bot traded live under
-     changing code -> tag CODE_VERSION.
-   - LIVE vs BACKTEST DRIFT backtester list: straddle ->
-     /Users/vivek/ICICI_Direct/Straddle/straddle_lb3_backtest.py, with the Best13
-     reference and the reminder that one straddle round trip is 4 legs of slippage.
-   - CONSTRAINTS: straddle is NOT a derived copy of whatsapp (Section 5.2 does not
-     apply to it); always audit it as its own row.
-2. MAC/aliases.md - 3 new aliases, matching the existing o2.* pattern exactly:
-   o2.str, o2.str.y (restart straddle, hard form clears straddle.log) and
-   o2.str.ur (o2.u && o2.str), placed beside o2.wa.ur.
+NOT a bug, no change made
+-------------------------
+SILVERM "RULE STILL OPEN, BROKER FLAT" was investigated and is CORRECT behaviour. At
+23:18:47 the broker went flat (buyAvg 15112x -> 15072x); within the same 60 s poll the bot
+cancelled SL order 26121600432713, logged "SILVER RECONCILE: bot state ACTIVE SHORT 1 lot,
+but broker is FLAT", and recorded the real close of 1 lot @ 149,527 (order 26121600465993).
+Entry was 149,628, so the close was +101 pts in the bot's favour. The wording is the
+deliberate 13-11-2026 fix. Order 26121600465993 was not placed by the bot.
 
-Final code change:
-- MAC/Cross-Bot Trade Audit promt.md: +17 lines, -1 line (5 edits above).
-- MAC/aliases.md: +3 lines (o2.str, o2.str.y, o2.str.ur).
-No Python, no bot logic and no live behaviour was touched. Verified with
-`zsh -n MAC/aliases.md` (syntax OK) and a full `git diff` review.
+Final code change
+-----------------
+/Users/vivek/ICICI_Direct/MAC/remote_oracle2.sh (4 functional edits + 1 message fix):
+  - rokde branch (:78):      pkill -9 -f 'vivek_rokde.py' + has-session
+                          -> tmux kill-session -t rokde + new-session
+  - line_break branch (:90): pkill -9 -f 'line_break_nifty_monitor.py' + has-session
+                          -> tmux kill-session -t line_break + new-session
+  - wa branch (:75) and all branch (:112):
+        printf '$CLEAR_LOGS\ny\ny\ny\ny\n'  ->  printf '%s' '${CLEAR_LOGS}yyyyy'
+  - all branch echo now names all five bots (was "WhatsApp, Rokde, Line Break", which
+    omitted Scanner and Straddle -- both are killed and restarted by that command).
+  Each change carries a WHY comment naming the date and the failure mode.
+
+Verification
+------------
+  bash -n remote_oracle2.sh                                    -> syntax OK
+  pgrep proof of the self-match (2 matches, bot + own shell)    -> CONFIRMED
+  bracket-pattern alternative                                   -> TESTED, REJECTED
+  6-prompt replica, old vs new feed                             -> 2 of 5 vs 5 of 5
+  LIVE end-to-end test of the fixed o2.lb:
+        before: PID 852168  ->  ssh exit 0 (was 255)  ->  after: PID 853321
+        line_break_monitor.log: "breeze connect initialized successfully",
+        "WebSocket listener thread started", "WS-ALERT: monitor started"
+        all five bots up afterwards: 849377 vivek_whatsapp, 849381 vivek_rokde,
+        849404 straddle_live, 852514 whatsapp_scanner, 853321 line_break
+  o2.wa / o2.all were NOT live-tested: doing so kills 7 live processes. The fix is
+  verified offline on the replica only. FIRST LIVE USE SHOULD BE WATCHED.
+
+Known gap, not addressed
+------------------------
+Nothing on Oracle2 notices a dead bot. o2.st is manual and line_break's own
+start_ws_dead_alert_monitor only runs while the process is alive, which is why a 2h 15m
+outage went unseen. A process-level watchdog has NOT been designed or built.
+
 

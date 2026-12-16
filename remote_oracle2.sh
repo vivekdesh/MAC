@@ -72,11 +72,25 @@ case "$COMMAND" in
         CLEAR_LOGS=${ARG3:-n}
         if [[ "$ARG2" == "wa" || "$ARG2" == "whatsapp" ]]; then
             echo "🔄 Restarting WhatsApp Bot on Oracle 2 VM..."
-            execute_remote "printf '$CLEAR_LOGS\ny\ny\ny\ny\n' | bash $KILL_WHATSAPP"
+            # WHY (16-12-2026): kill_whatsapp_google.sh KILLS 7 processes (app, executor,
+            # vivek_whatsapp, vivek_rokde, whatsapp_scanner, line_break_nifty_monitor,
+            # straddle_live) and then asks 6 questions with `read -n 1`, which consumes a
+            # NEWLINE as its own empty answer. '$CLEAR_LOGS\ny\ny\ny\ny\n' therefore answered
+            # only 3 of the 5 start prompts and left the other bots DEAD. One character per
+            # prompt, no newlines: the clear-logs answer + 5 starts. Keep the 5 in step with
+            # the `read` count in whatsapp/kill_whatsapp_google.sh.
+            execute_remote "printf '%s' '${CLEAR_LOGS}yyyyy' | bash $KILL_WHATSAPP"
         elif [[ "$ARG2" == "rok" || "$ARG2" == "rokde" ]]; then
             echo "🔄 Restarting Rokde (Executor Controller) on Oracle 2 VM..."
-            execute_remote "pkill -9 -f 'vivek_rokde.py' || true; \
-                tmux has-session -t rokde 2>/dev/null || tmux new-session -d -s rokde; \
+            # WHY (16-12-2026): `pkill -f <file>` also matches the `bash -c` that sshd runs for
+            # THIS very command, because the send-keys argument below names the same file. pkill
+            # then kills its own shell and the send-keys never execute -- the bot dies and is
+            # never restarted (line_break was down 21:19:11 -> 23:34:56 this way). A bracket
+            # pattern does NOT help: the start command still carries the name unbracketed.
+            # tmux kill-session takes the pane's processes with it and matches no command line,
+            # which is why the straddle branch below has never had this problem.
+            execute_remote "tmux kill-session -t rokde 2>/dev/null || true; \
+                tmux new-session -d -s rokde; \
                 tmux send-keys -t rokde 'clear' Enter; \
                 tmux send-keys -t rokde 'cd /home/ubuntu/whatsapp' Enter; \
                 tmux send-keys -t rokde 'source ~/myenv/bin/activate' Enter; \
@@ -87,9 +101,16 @@ case "$COMMAND" in
             if [[ "$CLEAR_LOGS" =~ ^[Yy]$ ]]; then
                 CLEAR_CMD="> /home/ubuntu/whatsapp/line_break_monitor.log && echo 'Cleared line_break_monitor.log' &&"
             fi
-            execute_remote "pkill -9 -f 'line_break_nifty_monitor.py' || true; \
+            # WHY (16-12-2026): `pkill -f <file>` also matches the `bash -c` that sshd runs for
+            # THIS very command, because the send-keys argument below names the same file. pkill
+            # then kills its own shell and the send-keys never execute -- the bot dies and is
+            # never restarted (line_break was down 21:19:11 -> 23:34:56 this way). A bracket
+            # pattern does NOT help: the start command still carries the name unbracketed.
+            # tmux kill-session takes the pane's processes with it and matches no command line,
+            # which is why the straddle branch below has never had this problem.
+            execute_remote "tmux kill-session -t line_break 2>/dev/null || true; \
                 $CLEAR_CMD \
-                tmux has-session -t line_break 2>/dev/null || tmux new-session -d -s line_break; \
+                tmux new-session -d -s line_break; \
                 tmux send-keys -t line_break 'clear' Enter; \
                 tmux send-keys -t line_break 'cd /home/ubuntu/whatsapp' Enter; \
                 tmux send-keys -t line_break 'source ~/myenv/bin/activate' Enter; \
@@ -108,8 +129,15 @@ case "$COMMAND" in
                 tmux send-keys -t straddle 'source ~/myenv/bin/activate' Enter; \
                 tmux send-keys -t straddle '/home/ubuntu/myenv/bin/python3 straddle_live.py' Enter"
         elif [[ "$ARG2" == "all" ]]; then
-            echo "🔄 Restarting ALL Bots (WhatsApp, Rokde, Line Break) on Oracle 2 VM..."
-            execute_remote "printf '$CLEAR_LOGS\ny\ny\ny\ny\n' | bash $KILL_WHATSAPP"
+            echo "🔄 Restarting ALL Bots (WhatsApp, Scanner, Rokde, Line Break, Straddle) on Oracle 2 VM..."
+            # WHY (16-12-2026): kill_whatsapp_google.sh KILLS 7 processes (app, executor,
+            # vivek_whatsapp, vivek_rokde, whatsapp_scanner, line_break_nifty_monitor,
+            # straddle_live) and then asks 6 questions with `read -n 1`, which consumes a
+            # NEWLINE as its own empty answer. '$CLEAR_LOGS\ny\ny\ny\ny\n' therefore answered
+            # only 3 of the 5 start prompts and left the other bots DEAD. One character per
+            # prompt, no newlines: the clear-logs answer + 5 starts. Keep the 5 in step with
+            # the `read` count in whatsapp/kill_whatsapp_google.sh.
+            execute_remote "printf '%s' '${CLEAR_LOGS}yyyyy' | bash $KILL_WHATSAPP"
         else
             echo "❌ Unknown project for restart: $ARG2"
             usage
