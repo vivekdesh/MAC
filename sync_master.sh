@@ -12,7 +12,7 @@ KEY_BASE_PATH="$LOCAL_ROOT/Key/"
 
 # --- 📝 File Type Globals ---
 # Uploads are restrictive (Code + Config only)
-UPLOAD_OPTS="--exclude=backtest_ha_ema34/ --exclude=backtest_ha_ema34_selling/ --exclude=FONSEScripMaster.csv --exclude=parameters_cache.json --exclude=index_daily_ha_bias_cache.json --exclude=*state*.json --exclude=calculated_greeks*.json --exclude=option_chain_cache.json --exclude=*_daily_losses.json --exclude=.claude/ --exclude=__pycache__/ --exclude=.git/ --include=*.py --include=*.json --include=*.sh --include=*.csv --include=requirements.txt --exclude=*"
+UPLOAD_OPTS="--exclude=backtest_ha_ema34/ --exclude=backtest_ha_ema34_selling/ --exclude=FONSEScripMaster.csv --exclude=parameters_cache*.json --exclude=*.sheet_read.json --exclude=fast.json --exclude=index_daily_ha_bias_cache.json --exclude=*state*.json --exclude=calculated_greeks*.json --exclude=option_chain_cache.json --exclude=*_daily_losses.json --exclude=.claude/ --exclude=__pycache__/ --exclude=.git/ --include=*.py --include=*.json --include=*.sh --include=*.csv --include=requirements.txt --exclude=*"
 
 # weekly: an explicit file list. The weekly folder is also the research folder (backtests,
 # downloaders) and holds the mod_rsi seed files (RSI_trade.py, kill_rsi.sh, ...); none of
@@ -235,7 +235,7 @@ split_logs_by_date() {
 
     local files_split=0
     # Only split actual trading bot rolling logs (never touch daemon or system logs)
-    for filename in app.log app_single.log vivek.log bin_trade.log line_break_monitor.log silverm.log fyers_margin.log; do
+    for filename in app.log app_single.log vivek.log bin_trade.log line_break_monitor.log silverm.log fyers_margin.log straddle.log; do
         local LOG_FILE="$target_dir/$filename"
         [ -f "$LOG_FILE" ] || continue
 

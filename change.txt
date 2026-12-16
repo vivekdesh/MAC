@@ -1,3 +1,13 @@
+Date: 16-12-2026 11:05:00
+Query: Stop uploading runtime cache JSONs on all.u and split straddle.log by date on all.d in /Users/vivek/ICICI_Direct/MAC/sync_master.sh.
+
+Logic & Explanation:
+- Updated UPLOAD_OPTS to exclude `parameters_cache*.json`, `*.sheet_read.json`, and `fast.json` so Mac-side runtime cache files are never uploaded to VMs.
+- Added `straddle.log` to the log-splitting loop so `all.d` / `o2.d` splits `straddle.log` into `straddle_<DDMonYY>.log` files under `/Users/vivek/ICICI_Direct/Google/whatsapp/`.
+
+Final Code Change:
+- Updated /Users/vivek/ICICI_Direct/MAC/sync_master.sh (verified `bash -n` and tested split on `/Users/vivek/ICICI_Direct/Google/whatsapp`).
+
 Date: 2026-12-15 23:37:00
 Query: Hook up new ATM Straddle live bot (straddle_live.py) to oracle2_vm tmux setup and remote management scripts.
 
