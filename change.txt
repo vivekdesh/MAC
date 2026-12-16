@@ -1,3 +1,50 @@
+Date: 16-12-2026 17:43:00
+
+Query: "audit todays trade!! w.r.t. md file in MAC" -> then: "straddle not available
+needs to include!" / "F-3 Could not authenticate credentials on every WS re-subscribe,
+5x today root cause and Alias gap fix / Approve the 5 edits to the audit prompt and the
+SILVERM board-label check - ok"
+
+Logic:
+The 16-12-2026 cross-bot audit was run from
+/Users/vivek/ICICI_Direct/MAC/Cross-Bot Trade Audit promt.md. The straddle bot
+(/Users/vivek/ICICI_Direct/whatsapp/straddle_live.py, own Oracle2 tmux session
+"straddle") appears NOWHERE in that prompt, nor in AGENTS.md. A strict reading of the
+prompt would therefore skip a LIVE 5-lot SENSEX bot entirely. It was audited on
+16-12 only because its log was found by hand in Google/whatsapp/.
+The prompt is the audit contract, so straddle is added to it as its own row.
+
+Separately, MAC/remote_oracle2.sh already accepts `restart straddle|str` (line 97),
+but MAC/aliases.md had no o2.str alias, so the only way to restart straddle was by
+hand or via o2.all (which also bounces whatsapp and SILVERM).
+
+Explanation:
+1. Audit prompt - straddle added in 5 places, no other behaviour changed:
+   - SCOPE: "9 VM-logged bots" -> "10 VM-logged bots".
+   - BOTS & LOG SOURCES: new `straddle` entry naming the shared Google/whatsapp/
+     folder, its own straddle_DDMonYY.log, its master code and the Straddle/ research
+     folder.
+   - AUDIT STEPS step 1: new bullet telling the auditor to reconstruct BOTH legs
+     (a CE/PE pair is ONE trade, a one-leg fill is a naked short), to read
+     straddle_state.json (losses_today, position, orphan_hedge, reconcile_block) and
+     straddle_trades.csv, and to count "Breeze Connect initialized successfully" /
+     "Live loop started" per session: more than 2-3 means the bot traded live under
+     changing code -> tag CODE_VERSION.
+   - LIVE vs BACKTEST DRIFT backtester list: straddle ->
+     /Users/vivek/ICICI_Direct/Straddle/straddle_lb3_backtest.py, with the Best13
+     reference and the reminder that one straddle round trip is 4 legs of slippage.
+   - CONSTRAINTS: straddle is NOT a derived copy of whatsapp (Section 5.2 does not
+     apply to it); always audit it as its own row.
+2. MAC/aliases.md - 3 new aliases, matching the existing o2.* pattern exactly:
+   o2.str, o2.str.y (restart straddle, hard form clears straddle.log) and
+   o2.str.ur (o2.u && o2.str), placed beside o2.wa.ur.
+
+Final code change:
+- MAC/Cross-Bot Trade Audit promt.md: +17 lines, -1 line (5 edits above).
+- MAC/aliases.md: +3 lines (o2.str, o2.str.y, o2.str.ur).
+No Python, no bot logic and no live behaviour was touched. Verified with
+`zsh -n MAC/aliases.md` (syntax OK) and a full `git diff` review.
+
 Date: 16-12-2026 17:15:00
 Query: "go ahead with retention count 1, also every day 5 PM job should be without backup!!" (07-12-2026 disk-space audit session); gap found and corrected on 16-12-2026.
 

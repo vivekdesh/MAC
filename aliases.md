@@ -95,6 +95,7 @@ alias o.btc.ur='o.btc.u && o.btc'
 alias o.wa.ur='o.wa.u && o.wa'
 
 alias o2.wa.ur='o2.u && o2.wa'
+alias o2.str.ur='o2.u && o2.str'
 
 # --- SURESH (AWS) ---
 alias s.st='bash "$SCRIPT_DIR/remote_suresh.sh" status'
@@ -227,6 +228,8 @@ alias o2.rok='bash "$SCRIPT_DIR/remote_oracle2.sh" restart rok'
 alias o2.rok.y='bash "$SCRIPT_DIR/remote_oracle2.sh" restart rok y'
 alias o2.lb='bash "$SCRIPT_DIR/remote_oracle2.sh" restart lb'
 alias o2.lb.y='bash "$SCRIPT_DIR/remote_oracle2.sh" restart lb y'
+alias o2.str='bash "$SCRIPT_DIR/remote_oracle2.sh" restart str'
+alias o2.str.y='bash "$SCRIPT_DIR/remote_oracle2.sh" restart str y'
 alias o2.all='bash "$SCRIPT_DIR/remote_oracle2.sh" restart all'
 alias o2.all.y='bash "$SCRIPT_DIR/remote_oracle2.sh" restart all y'
 alias o2.u='bash "$SCRIPT_DIR/sync_master.sh" oracle2 up'

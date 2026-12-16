@@ -1,6 +1,6 @@
 PROJECT: ICICI_Direct — Cross-Bot Trade & Infra Audit
 PATH: /Users/vivek/ICICI_Direct/
-SCOPE: 9 VM-logged bots (+ dashboard & scheduled tasks), <DATE_1>, <DATE_2> (default: last 2 completed trading sessions; Binance: last 2 completed calendar days), read-only
+SCOPE: 10 VM-logged bots (+ dashboard & scheduled tasks), <DATE_1>, <DATE_2> (default: last 2 completed trading sessions; Binance: last 2 completed calendar days), read-only
 DOMAIN: trading-bot / infrastructure
 
 PRE-FLIGHT (per /Users/vivek/ICICI_Direct/AGENTS.md):
@@ -66,6 +66,10 @@ BOTS & LOG SOURCES (per Section 5 — logs from /Users/vivek/ICICI_Direct/Google
   - sell_index:      /Users/vivek/ICICI_Direct/Google/sell_index/
   - weekly:          /Users/vivek/ICICI_Direct/Google/weekly/
   - whatsapp:        /Users/vivek/ICICI_Direct/Google/whatsapp/
+  - straddle:        /Users/vivek/ICICI_Direct/Google/whatsapp/ (own Oracle2 tmux session
+                     `straddle`, own log `straddle_DDMonYY.log`; LIVE money, separate from
+                     whatsapp/SILVERM. Master code: /Users/vivek/ICICI_Direct/whatsapp/straddle_live.py
+                     + straddle_sheet.py. Backtester + research: /Users/vivek/ICICI_Direct/Straddle/)
   - binance:         /Users/vivek/ICICI_Direct/Google/binance/
   - sensex:          /Users/vivek/ICICI_Direct/Google/sensex/ (quota/infra only — see Constraints)
   - Program_restart: /Users/vivek/ICICI_Direct/Google/Program_restart/ (VM restart/health logs)
@@ -131,6 +135,9 @@ LIVE vs BACKTEST DRIFT — SLIPPAGE & UNKNOWN FACTORS (user request 06-12-2026, 
   mod_rsi   /Users/vivek/ICICI_Direct/Results/scripts/mod_rsi_backtest.py (--mode live)
   weekly    /Users/vivek/ICICI_Direct/Results/scripts/weekly_backtest.py
   whatsapp  /Users/vivek/ICICI_Direct/Results/scripts/whatsapp_silverm_backtest.py (FYERS MCX; no OPT5TO1 — fills vs FYERS 1-min only)
+  straddle  /Users/vivek/ICICI_Direct/Straddle/straddle_lb3_backtest.py (OPT5TO1 CE+PE pair; reference
+            /Users/vivek/ICICI_Direct/Results/Monthly_Income_Blueprint_All_Engines_Jan2025_Nov2026_best13.xlsx
+            straddle sheet at B x0.80. Per-leg slippage is per LEG, so one round trip = 4 legs.)
   binance   paper bot — no real fills; skip slippage, report N/A
 - Unknown factors to tag on each mismatched trade (one main tag, evidence cited):
   MISSED_ENTRY | EXTRA_ENTRY | DIFFERENT_STRIKE | LATE_FILL | PARTIAL_FILL | STOP_GAP |
@@ -168,6 +175,12 @@ AUDIT STEPS:
    - Record unresolved gaps and the evidence needed; do not execute a sync.
 1. TRADE WALKTHROUGH per bot (<DATE_1>, <DATE_2>; check `app.log`, `websocketLogs.log`, and relevant logs):
    - For `whatsapp`, also inspect `silverm_*.log`, `line_break_monitor_*.log`, and `nifty_paper/decisions.csv` alongside `app.log` / `app_single.log`.
+   - For `straddle`, inspect `straddle_DDMonYY.log`, `straddle_state.json` (`losses_today`, `position`,
+     `orphan_hedge`, `reconcile_block`) and `straddle_trades.csv`. Reconstruct BOTH legs: a CE/PE pair is
+     ONE trade and a one-leg fill is a naked short. Check per entry/exit: `LIVE ENTRY #n` / `LIVE EXIT #n`,
+     `Partial/pending exit saved`, `orphan_hedge`, `BROKE_HIGH` / `BROKE_LOW` with no matching order, and
+     `Warmup ... Regime=`. Count `Breeze Connect initialized successfully` / `Live loop started` per session:
+     more than 2-3 in one session means the bot traded live under changing code -> tag CODE_VERSION.
    - On Vivek VM (`selling`, `retire`, `nifty`, `sell_index`), all bots receive shared-account `WS: Order ... Executed` events; filter trade walkthroughs by each bot's own `ENTRY`/`EXIT`/`Results` markers rather than raw `WS: Order` lines.
    - Entries, exits, SL placements/modifications, manual/EOD square-offs
    - Any INV-1..INV-4 violations (absence-as-evidence, unknown-status-as-healthy,
@@ -266,6 +279,8 @@ CONSTRAINTS:
   copy has genuinely diverged from its master in a way sync won't resolve).
 - `sensex` / `sensex_suresh`: per /Users/vivek/ICICI_Direct/memory/feedback-sensex-out-of-radar-30-11.md,
   exclude `sensex`'s own errors from flagging (user request).
+- `straddle` is NOT a derived copy of `whatsapp`: it is a separate live bot in its own tmux session on
+  Oracle2 sharing the whatsapp folder. Always audit it as its own row.
 - Use real values/timestamps from cited logs, code, or configuration only — no illustrative numbers.
   Use N/A or UNVERIFIED when evidence is unavailable.
 
