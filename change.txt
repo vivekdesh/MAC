@@ -1,3 +1,11 @@
+Date: 16-12-2026 17:15:00
+Query: "go ahead with retention count 1, also every day 5 PM job should be without backup!!" (07-12-2026 disk-space audit session); gap found and corrected on 16-12-2026.
+
+Logic: A 07-12-2026 disk-space audit found /Users/vivek/ICICI_Direct/binance/data/backups/ had grown to 17 dated folders (~17GB) because run_evening_tasks.sh's 5 PM scheduled binance_market_data_bot.py invocation never passed --no-backup, unlike the md.bb_nb manual alias which already had it. Paired with BACKUP_RETENTION_COUNT=1 in binance_market_data_bot.py (already committed to the binance repo, commit 00eff26), the --no-backup flag on the scheduled job stops the daily backup from being created at all during the automated run.
+
+Explanation: The fix was correctly written, verified (bash -n, diff review) and approved back on 07-12-2026, but that work happened inside an isolated git worktree (/Users/vivek/ICICI_Direct/MAC/.claude/worktrees/libreoffice-crashes-2158b4), so it never reached the base checkout that cron/launchd actually executes. A follow-up disk-space audit on 16-12-2026 found the live file still missing the flag, and this entry corrects that.
+
+Final code change: run_evening_tasks.sh — added "    --no-backup \" immediately after "--rebuild-timeframes 1 \" in the 5 PM binance_market_data_bot.py invocation (Step 3/4 of the evening tasks). No other lines changed.
 Date: 16-12-2026 11:05:00
 Query: Stop uploading runtime cache JSONs on all.u and split straddle.log by date on all.d in /Users/vivek/ICICI_Direct/MAC/sync_master.sh.
 

@@ -89,6 +89,7 @@ nohup /usr/bin/timeout 900 /opt/homebrew/opt/python@3.13/bin/python3 -u \
     --symbols btc,eth,btc_futures,eth_futures \
     --append-latest \
     --rebuild-timeframes 1 \
+    --no-backup \
     >> "/Users/vivek/ICICI_Direct/logs/binance_market_data_bot_background.log" 2>&1 &
 BOT_PID_BINANCE=$!
 echo "$BOT_PID_BINANCE" > "$PID_BINANCE"
