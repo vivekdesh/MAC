@@ -1,6 +1,7 @@
-Date: 27-12-2026 09:54:54
-query: "circular of NSE/ BSE and MCX has came, MCX work is tricky on holidays ... so vivek and priya silver needs careful planning on holidays" / "Build, silver first" / "also MCX summer time and winter time needs corrections"
-logic: Priya's silver bot never received mcx_sessions.json, and the mod_rsi single-bot uploads never carried holidays.json.
-explanation: calendars must travel with the code, or the VM trades by an old or missing one.
-final code change: /Users/vivek/ICICI_Direct/MAC/sync_master.sh sends mcx_sessions.json with the oracle_silver, oracle_binance (Priya) and oracle2_silver uploads. /Users/vivek/ICICI_Direct/MAC/aliases.md: o.rsi.u and s.rsi.u also send holidays.json. Checked with bash -n and zsh -n.
+Date: 27-12-2026 12:11:40
+query: "suesh, selling_1 needs extra json tuning as it is not allowed i think in hoiday.json" / "Yes, add it"
+logic: the Mac copy step for selling_1, algo_suresh and sensex_suresh took only code files, so a holiday change in the master never reached them.
+explanation: holidays.json is the same for every account, so it now travels with the code. para.json, credentials and parameter caches are still not copied. weekly_suresh already had it.
+final code change: /Users/vivek/ICICI_Direct/MAC/sync_master.sh: holidays.json added to the mod_rsi -> algo_suresh and selling -> selling_1 (Oracle upload) rsync lines and to copy_sensex_to_sensex_suresh().
+verification: bash -n; the three copy steps run on dummy folders copied holidays.json and *.py and left para.json and service_account.json alone.
 

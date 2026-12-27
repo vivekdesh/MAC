@@ -132,15 +132,15 @@ usage() {
 
 # --- 🔄 Copy Function for sensex → sensex_suresh ---
 copy_sensex_to_sensex_suresh() {
-    echo "🔄 Syncing changed root-level sensex → sensex_suresh (*.py, *.sh only)..."
+    echo "🔄 Syncing changed root-level sensex → sensex_suresh (*.py, *.sh, holidays.json only)..."
 
     SRC_DIR="$LOCAL_ROOT/sensex"
     DEST_DIR="$LOCAL_ROOT/sensex_suresh"
 
     mkdir -p "$DEST_DIR"
 
-    echo "📁 Copying only changed root-level Python and shell files..."
-    find "$SRC_DIR" -maxdepth 1 -type f \( -name '*.py' -o -name '*.sh' \) | while IFS= read -r src_file; do
+    echo "📁 Copying only changed root-level Python, shell and holidays.json files..."
+    find "$SRC_DIR" -maxdepth 1 -type f \( -name '*.py' -o -name '*.sh' -o -name 'holidays.json' \) | while IFS= read -r src_file; do
         dest_file="$DEST_DIR/$(basename "$src_file")"
 
         if [ ! -f "$dest_file" ] || ! cmp -s "$src_file" "$dest_file"; then
@@ -347,8 +347,8 @@ run_sync() {
 
             # Special case for Suresh
             if [ "$target" == "suresh" ] && [ "$local_sub" == "algo_suresh" ]; then
-                echo "    Note: Syncing mod_rsi/*.py to algo_suresh/ first..."
-                rsync -avu --include='*.py' --exclude='*' "$LOCAL_ROOT/mod_rsi/" "$LOCAL_ROOT/algo_suresh/"
+                echo "    Note: Syncing mod_rsi/*.py + holidays.json to algo_suresh/ first..."
+                rsync -avu --include='*.py' --include=holidays.json --exclude='*' "$LOCAL_ROOT/mod_rsi/" "$LOCAL_ROOT/algo_suresh/"
             fi
 
             # Ensure sensex_suresh is refreshed from sensex before upload
@@ -371,8 +371,8 @@ run_sync() {
 
             # Special case for Oracle
             if [ "$target" == "oracle_binance" ] && [ "$local_sub" == "selling_1" ]; then
-                echo "    Note: Syncing selling/*.py to selling_1/ first..."
-                rsync -avu --include='*.py' --exclude='*' "$LOCAL_ROOT/selling/" "$LOCAL_ROOT/selling_1/"
+                echo "    Note: Syncing selling/*.py + holidays.json to selling_1/ first..."
+                rsync -avu --include='*.py' --include=holidays.json --exclude='*' "$LOCAL_ROOT/selling/" "$LOCAL_ROOT/selling_1/"
             fi
 
             # mod_rsi only, a guard: UPLOAD_OPTS ends with --exclude=* and has no --include=*/, so rsync
