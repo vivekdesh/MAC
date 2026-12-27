@@ -1,3 +1,9 @@
+Date: 27-12-2026 09:54:54
+query: "circular of NSE/ BSE and MCX has came, MCX work is tricky on holidays ... so vivek and priya silver needs careful planning on holidays" / "Build, silver first" / "also MCX summer time and winter time needs corrections"
+logic: Priya's silver bot never received mcx_sessions.json, and the mod_rsi single-bot uploads never carried holidays.json.
+explanation: calendars must travel with the code, or the VM trades by an old or missing one.
+final code change: /Users/vivek/ICICI_Direct/MAC/sync_master.sh sends mcx_sessions.json with the oracle_silver, oracle_binance (Priya) and oracle2_silver uploads. /Users/vivek/ICICI_Direct/MAC/aliases.md: o.rsi.u and s.rsi.u also send holidays.json. Checked with bash -n and zsh -n.
+
 Date: 16-12-2026 23:57:00
 Query: "what to be done, test / investigate throughly and fix" -> then "Apply both"
        (follow-up to the 16-12-2026 cross-bot audit and the F-3 / SILVERM deploy)
