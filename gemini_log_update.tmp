@@ -1,7 +1,6 @@
-Date: 27-12-2026 12:11:40
-query: "suesh, selling_1 needs extra json tuning as it is not allowed i think in hoiday.json" / "Yes, add it"
-logic: the Mac copy step for selling_1, algo_suresh and sensex_suresh took only code files, so a holiday change in the master never reached them.
-explanation: holidays.json is the same for every account, so it now travels with the code. para.json, credentials and parameter caches are still not copied. weekly_suresh already had it.
-final code change: /Users/vivek/ICICI_Direct/MAC/sync_master.sh: holidays.json added to the mod_rsi -> algo_suresh and selling -> selling_1 (Oracle upload) rsync lines and to copy_sensex_to_sensex_suresh().
-verification: bash -n; the three copy steps run on dummy folders copied holidays.json and *.py and left para.json and service_account.json alone.
+Date: 27-12-2026 20:47:31
+query: "125dayHIGH stocks, Straddle, EMA34 stock scanner, NIFTY paper line-break etc etc should use holidays.json, standrarise sir!!" / "yes, build and deploy, sell on day before"
+logic: Priya's silver bot loads whatsapp_scanner.py, which now needs market_calendar.py.
+explanation: without the new file her bot would stop at start-up with an import error.
+final code change: /Users/vivek/ICICI_Direct/MAC/sync_master.sh: market_calendar.py and holidays.json added to SILVER_PRIYA_UPLOAD_OPTS. Checked with bash -n and by importing the exact uploaded file set in an empty folder.
 
