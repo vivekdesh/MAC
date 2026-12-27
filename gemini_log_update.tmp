@@ -1,6 +1,8 @@
-Date: 27-12-2026 20:47:31
-query: "125dayHIGH stocks, Straddle, EMA34 stock scanner, NIFTY paper line-break etc etc should use holidays.json, standrarise sir!!" / "yes, build and deploy, sell on day before"
-logic: Priya's silver bot loads whatsapp_scanner.py, which now needs market_calendar.py.
-explanation: without the new file her bot would stop at start-up with an import error.
-final code change: /Users/vivek/ICICI_Direct/MAC/sync_master.sh: market_calendar.py and holidays.json added to SILVER_PRIYA_UPLOAD_OPTS. Checked with bash -n and by importing the exact uploaded file set in an empty folder.
+Date: 27-12-2026 23:53:18
+query: "Full paper bot" / "are u fixing all Ps, Ls and Ss?" / "Ls also" / "Build and deploy — Build and test all P, L, S fixes, then update VMs and sheets; paper only"
+logic: Engine A was not in the Mac upload, download, status or restart commands.
+explanation: New commands touch only Engine A. The saved position and login files are never uploaded.
+final code change:
+- aliases.md: o.eng, o.eng.u, o.eng.ur, o.eng.d and s.eng, s.eng.u, s.eng.ur, s.eng.d; o.r and o.r.y include o.eng.
+- sync_master.sh: engine_a in the Oracle and Suresh folder lists. remote_oracle.sh, remote_suresh.sh: engine_a in the status list.
 

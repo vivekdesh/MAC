@@ -6,7 +6,7 @@ KEY_FILE="$HOME/ICICI_Direct/Key/suresh_oracle/ssh_suresh_oracle.key"
 REMOTE_DIR="/home/ubuntu/mod_rsi"
 RESTART_SCRIPT="$REMOTE_DIR/kill_rsi_sur.sh"
 SETUP_SCRIPT="$REMOTE_DIR/create_TMX_sur.sh"
-SESSIONS_LIST="rsi_trade rsi_sin sen_trade sen_sin wk_trade"
+SESSIONS_LIST="rsi_trade rsi_sin sen_trade sen_sin wk_trade engine_a"
 
 # --- TMUX HEALTH SCRIPT ---
 TMUX_HEALTH_CMD=' 
@@ -41,7 +41,7 @@ done
 
 echo ""
 echo "--- LOG FILE SIZES ---"
-find mod_rsi sensex_suresh weekly_suresh -maxdepth 2 -name "*.log" -exec ls -lh {} + 2>/dev/null | awk "{print \$5, \$9}"
+find mod_rsi sensex_suresh weekly_suresh engine_a -maxdepth 2 -name "*.log" -exec ls -lh {} + 2>/dev/null | awk "{print \$5, \$9}"
 echo "============================================================"
 '
 

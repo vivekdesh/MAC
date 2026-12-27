@@ -61,7 +61,7 @@ get_target_config() {
         "suresh")
             REMOTE_CONN="ubuntu@140.245.15.195:/home/ubuntu"
             KEY_FILE="$LOCAL_ROOT/Key/suresh_oracle/ssh_suresh_oracle.key"
-            FOLDER_LIST="algo_suresh:mod_rsi sensex_suresh:sensex_suresh weekly_suresh:weekly_suresh nifty:nifty Program_restart:Program_restart shared_state:shared_state"
+            FOLDER_LIST="algo_suresh:mod_rsi sensex_suresh:sensex_suresh weekly_suresh:weekly_suresh nifty:nifty engine_a:engine_a Program_restart:Program_restart shared_state:shared_state"
             RESTART_AGENT_SERVICE="program-restart-suresh.service"
             DL_BASE="$HOME/ICICI_Direct/Ubentu/suresh"
             ;;
@@ -86,7 +86,7 @@ get_target_config() {
         "oracle_binance")
             REMOTE_CONN="ubuntu@80.225.215.187:/home/ubuntu"
             KEY_FILE="$LOCAL_ROOT/Key/oracle/ssh-key-2026-02-11.key"
-            FOLDER_LIST="binance:binance mod_rsi:mod_rsi selling_1:selling_1 sensex:sensex weekly:weekly silver_priya:silver_priya nifty:nifty Program_restart:Program_restart shared_state:shared_state MAC/kill_run_oracle.sh:kill_run_oracle.sh mod_rsi/create_TMS_oracle.sh:create_TMS_oracle.sh"
+            FOLDER_LIST="binance:binance mod_rsi:mod_rsi selling_1:selling_1 sensex:sensex weekly:weekly silver_priya:silver_priya nifty:nifty engine_a:engine_a Program_restart:Program_restart shared_state:shared_state MAC/kill_run_oracle.sh:kill_run_oracle.sh mod_rsi/create_TMS_oracle.sh:create_TMS_oracle.sh"
             RESTART_AGENT_SERVICE="program-restart-oracle.service"
             DL_BASE="$LOCAL_ROOT/Google"
             ;;

@@ -108,6 +108,12 @@ alias s.sen.y='bash "$SCRIPT_DIR/remote_suresh.sh" restart sensex y'
 alias s.wk='bash "$SCRIPT_DIR/remote_suresh.sh" restart weekly'   # Restart Weekly
 alias s.wk.y='bash "$SCRIPT_DIR/remote_suresh.sh" restart weekly y'
 alias s.wk.ur='s.wk.u && s.wk'
+
+# SOCH Engine A v3.1 (PAPER bot, tmux engine_a). No .y form: the saved position is always kept.
+alias s.eng='ssh -i "$HOME/ICICI_Direct/Key/suresh_oracle/ssh_suresh_oracle.key" ubuntu@140.245.15.195 "tmux kill-session -t engine_a 2>/dev/null; sleep 2; bash /home/ubuntu/engine_a/start_engine_a.sh"'
+alias s.eng.u="rsync -avz -e \"ssh -i \$HOME/ICICI_Direct/Key/suresh_oracle/ssh_suresh_oracle.key\" --include='*.py' --include=engine_a_daily_closes.json --include=holidays.json --include=start_engine_a.sh --exclude='*' \$HOME/ICICI_Direct/engine_a/ ubuntu@140.245.15.195:/home/ubuntu/engine_a/"
+alias s.eng.ur='s.eng.u && s.eng'
+alias s.eng.d='rsync -avz -e "ssh -i $HOME/ICICI_Direct/Key/suresh_oracle/ssh_suresh_oracle.key" --include="*.log" --include="*state*.json" --include="*.corrupt" --exclude="*" ubuntu@140.245.15.195:/home/ubuntu/engine_a/ $HOME/ICICI_Direct/Ubentu/suresh/engine_a/'
 alias s.setup='bash "$SCRIPT_DIR/remote_suresh.sh" setup'
 
 # Suresh Single Bot Sync
@@ -215,10 +221,16 @@ alias o.sell_1.y='bash "$SCRIPT_DIR/remote_oracle.sh" restart selling_1 y'
 alias o.sen.y='bash "$SCRIPT_DIR/remote_oracle.sh" restart sensex y'
 alias o.wk.y='bash "$SCRIPT_DIR/remote_oracle.sh" restart weekly y'
 
+# SOCH Engine A v3.1 (PAPER bot, tmux engine_a). No .y form: the saved position is always kept.
+alias o.eng='ssh -i "$HOME/ICICI_Direct/Key/oracle/ssh-key-2026-02-11.key" ubuntu@80.225.215.187 "tmux kill-session -t engine_a 2>/dev/null; sleep 2; bash /home/ubuntu/engine_a/start_engine_a.sh"'
+alias o.eng.u="rsync -avz -e \"ssh -i \$HOME/ICICI_Direct/Key/oracle/ssh-key-2026-02-11.key\" --include='*.py' --include=engine_a_daily_closes.json --include=holidays.json --include=start_engine_a.sh --exclude='*' \$HOME/ICICI_Direct/engine_a/ ubuntu@80.225.215.187:/home/ubuntu/engine_a/"
+alias o.eng.ur='o.eng.u && o.eng'
+alias o.eng.d='rsync -avz -e "ssh -i $HOME/ICICI_Direct/Key/oracle/ssh-key-2026-02-11.key" --include="*.log" --include="*state*.json" --include="*.corrupt" --exclude="*" ubuntu@80.225.215.187:/home/ubuntu/engine_a/ $HOME/ICICI_Direct/Google/engine_a/'
+
 # Oracle Combined Restarts (mod_rsi + Selling_1 + Sensex + Weekly + BTC paper)
 # o.btc and o.wa have no .y form: both always keep their saved position (o.wa keeps two days of logs).
-alias o.r='o.rsi && o.sell_1 && o.sen && o.wk && o.btc && o.wa'
-alias o.r.y='o.rsi.y && o.sell_1.y && o.sen.y && o.wk.y && o.btc && o.wa'
+alias o.r='o.rsi && o.sell_1 && o.sen && o.wk && o.btc && o.wa && o.eng'
+alias o.r.y='o.rsi.y && o.sell_1.y && o.sen.y && o.wk.y && o.btc && o.wa && o.eng'
 
 # --- ORACLE 2 (GCP) ---
 alias o2.st='bash "$SCRIPT_DIR/remote_oracle2.sh" status'

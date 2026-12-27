@@ -16,7 +16,7 @@ UNIFIED_RESTART_SCRIPT="$REMOTE_BASE_DIR/kill_run_oracle.sh"
 SETUP_SCRIPT="$REMOTE_BASE_DIR/create_TMS_oracle.sh"
 # Defined sessions list for reuse
 BTC_OPT_SESSION="btc_opt"
-SESSIONS_LIST="rsi_trade rsi_sin sell_1_trade sell_1_sin sen_trade sen_sin wk_trade $BTC_OPT_SESSION silver_priya"
+SESSIONS_LIST="rsi_trade rsi_sin sell_1_trade sell_1_sin sen_trade sen_sin wk_trade $BTC_OPT_SESSION silver_priya engine_a"
 
 # --- TMUX HEALTH SCRIPT ---
 TMUX_HEALTH_CMD=' 
@@ -51,7 +51,7 @@ done
 
 echo ""
 echo "--- LOG FILE SIZES ---"
-find mod_rsi selling_1 binance sensex weekly silver_priya -maxdepth 2 -name "*.log" -exec ls -lh {} + 2>/dev/null | awk "{print \$5, \$9}"
+find mod_rsi selling_1 binance sensex weekly engine_a silver_priya -maxdepth 2 -name "*.log" -exec ls -lh {} + 2>/dev/null | awk "{print \$5, \$9}"
 echo "============================================================"
 '
 
