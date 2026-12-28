@@ -1,3 +1,13 @@
+Date: 29-12-2026 04:52:34
+query: "yes, measure the December delays for all option bots!! and it should be part of audit prompt in md file of MAC"
+logic: the daily audit checked errors, stops and slippage but never how long an order takes after its signal.
+explanation: new audit step 11 (signal -> order delay) with limits and the December 2026 baseline, one output table, and a read-only report script that times every entry of selling, retire, sell_index, nifty and mod_rsi from the downloaded logs: candle close -> signal -> trade bot sees it -> order sent -> filled -> stop accepted.
+final code change:
+- /Users/vivek/ICICI_Direct/MAC/order_delay_report.py (new)
+- /Users/vivek/ICICI_Direct/MAC/Cross-Bot Trade Audit promt.md: audit step 11, output item 11, script allowed under READ-ONLY BOUNDARY.
+verification: py_compile, pyflakes; run over 01-12 to 28-12-2026 (161 entries, 22 log days, no log lines for 01-04, 23 and 24 December); one trade per bot compared by hand with its log lines.
+
+
 Date: 29-12-2026 04:17:55
 query: "Yes, add it" (add vm_recorder.sh to the o.rsi.u upload command)
 logic: o.rsi.u / o.rsi.ur must also send the VM recorder script that mod_rsi starts.

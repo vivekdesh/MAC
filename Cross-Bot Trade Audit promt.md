@@ -244,6 +244,20 @@ AUDIT STEPS:
    - Check option pricing: no OPT5TO1 bar from a candle past the index session end; latest exit per regime
      < that date's F&O close (R0 15:30, R1 15:40, R2 15:45, R3 expiring 15:30).
    - Any engine that fails or cannot be confirmed -> `BACKTEST_REGIME_DRIFT` finding + explicit question to the user.
+11. SIGNAL -> ORDER DELAY (daily; user request 29-12-2026; `selling`, `retire`, `sell_index`, `nifty`, `mod_rsi`):
+   - Run (reads the downloaded logs only, about 5 s for a month):
+     `python3 /Users/vivek/ICICI_Direct/MAC/order_delay_report.py <DD-MM-YYYY> [<DD-MM-YYYY>] [--all]`
+   - Per bot report entries, median and worst of: candle close->signal, signal->trade bot sees it, seen->order sent, order->filled,
+     filled->stop accepted, candle close->order. List every entry over a limit:
+     close->signal 30 s | signal->seen 3 s | seen->order 10 s | filled->stop 5 s.
+   - Baseline December 2026 (22 log days 05-12 to 28-12, 161 entries), median / worst seconds, close->order | filled->stop:
+     selling 37.9 / 58.7 | 2.9 / 12.3 · retire 29.8 / 63.3 | 3.2 / 12.0 · sell_index 23.1 / 39.3 | 2.9 / 21.8 ·
+     nifty 24.1 / 45.0 | 3.8 / 26.5 · mod_rsi 26.8 / 46.0 | stop is part of the GTT.
+     A median more than 5 s above its baseline is finding `ORDER_DELAY`.
+   - For every slow entry name the step and the cause from the log lines at that time: download of history, option chain, waiting for
+     the Breeze queue, freeze (silence of 5 s or more: check the VM RECORDER lines of step 5), restart, order replaced. No cause in the
+     log -> UNEXPLAINED. Known 29-12-2026: selling signal->seen about 14 s instead of 1.6 s when `spot_rsi_entry` loads 16 days first.
+   - A bot or day without log lines is a coverage gap, never "no delay".
 
 OUTPUT FORMAT (per Section 6 — diagram first):
 1. Compact scope/coverage diagram showing resolved dates and evidence gaps.
@@ -268,11 +282,14 @@ OUTPUT FORMAT (per Section 6 — diagram first):
    - Engine Summary: Engine (`best12` script) | Qty (`Live` vs `best12`) | Live Closed Net | Live Open MTM | BT (period) Net | `best12` Typical Month & Latest Month
    - Trade-Level Drift & Slippage: Bot | Date/Contract | Live Ent->Ext | `OPT5TO1` Ent->Ext | Entry Slip | Exit Slip | Per-Leg Slip | Live Net | BT (`0.5/leg`) Net | Diff | Factor Tag
    - Range Roll-up (when multi-day): Bot | Live/Priced | Entry Slip Med/Mean | Exit Slip Med/Mean | Per-Leg Med/Mean | Matched Live vs BT Net | Top Unknown Factors
+11. Signal -> order delay table (step 11): Bot | Entries | Close->Signal | Signal->Seen | Seen->Order | Order->Filled | Filled->Stop |
+   Close->Order (median / worst seconds, against the baseline), then the slow entries: Bot | Time | Contract | Slow step | Seconds | Cause
 
 READ-ONLY BOUNDARY:
 - Inspect existing local evidence and use connected read-only sources only
   when needed. Do not run syncs, scheduled jobs, authentication refreshes,
   broker initialization, bot imports, tests, or remote commands in this pass.
+- Allowed local script: `order_delay_report.py` (step 11). It only reads log files.
 - Do not modify code, configuration, sheets, memory, documentation, or git state.
 - Present required diagrams inline. If a finding triggers the saved-PNG
   requirement in /Users/vivek/ICICI_Direct/AGENTS.md Section 6.5, identify the
