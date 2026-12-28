@@ -1,3 +1,11 @@
+Date: 29-12-2026 04:17:55
+query: "Yes, add it" (add vm_recorder.sh to the o.rsi.u upload command)
+logic: o.rsi.u / o.rsi.ur must also send the VM recorder script that mod_rsi starts.
+explanation: on 29-12-2026 04:03 o.rsi.ur sent only *.py and holidays.json, so vm_recorder.sh was missing on the Oracle VM and no recorder started until it was copied by hand (04:17).
+final code change:
+/Users/vivek/ICICI_Direct/MAC/aliases.md: alias o.rsi.u gains --include=vm_recorder.sh. No bot code changed.
+verification: zsh syntax ok; dry run of the new alias lists vm_recorder.sh and no other new file type.
+
 Date: 29-12-2026 03:55:50
 query: "also add line in md file of mac for daily audit"
 logic: the daily audit must check the new 2-second VM recorder logs and the account-book lock messages.
