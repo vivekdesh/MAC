@@ -8,6 +8,7 @@
 # --- Configuration for Oracle VM ---
 REMOTE_CONN="ubuntu@80.225.215.187"
 KEY_FILE="$HOME/ICICI_Direct/Key/oracle/ssh-key-2026-02-11.key"
+. "$(dirname "${BASH_SOURCE[0]}")/remote_stop_helpers.sh" || exit 1   # STOP_HELPERS: stop_session, stop_program
 REMOTE_BASE_DIR="/home/ubuntu"
 RESTART_BINANCE_SCRIPT="$REMOTE_BASE_DIR/binance/kill_run.sh"
 RESTART_BTC_OPT_SCRIPT="$REMOTE_BASE_DIR/binance/btc_opt_run.sh"   # BTC options PAPER bot (own virtualenv)
@@ -151,11 +152,13 @@ y
             echo "🔪 Killing ALL tmux sessions on Oracle VM..."
             for s in $SESSIONS_LIST; do
                 echo "   -> Killing $s"
-                execute_remote "tmux kill-session -t $s 2>/dev/null || echo '      $s not found'"
+                execute_remote "$STOP_HELPERS
+                    stop_session $s"
             done
         else
             echo "🔪 Killing tmux session '$SESSION_NAME' on Oracle VM..."
-            execute_remote "tmux kill-session -t $SESSION_NAME"
+            execute_remote "$STOP_HELPERS
+                stop_session $SESSION_NAME"
         fi
         ;;
     *)

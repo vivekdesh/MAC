@@ -1,3 +1,14 @@
+Date: 28-12-2026 10:16:06
+query: "Yes, fix them" (the same second-copy fault in the other servers' stop commands)
+logic: every *_single controller starts its worker in its own process session, so closing the tmux session left the worker running.
+explanation: v.k, o.k and s.k could leave a *_single worker running; s.rsi and s.sen could leave a second copy beside the new one.
+final code change:
+- /Users/vivek/ICICI_Direct/MAC/remote_stop_helpers.sh (new): the stop code from remote_oracle2.sh, shared by all four scripts.
+- remote_vivek.sh, remote_oracle.sh, remote_suresh.sh: kill and kill all also stop the workers.
+- remote_suresh.sh: restart rsi and restart sensex stop both sessions and any leftover worker first, and start nothing if a copy is still running.
+- remote_oracle2.sh: uses the shared file; behaviour unchanged. remote_bandu.sh not touched.
+verification: bash -n; old and new scripts run on the Mac with stand-ins for ssh and tmux: old kill leaves both *_single workers, old Suresh restart gives 2 copies; new kill leaves 0, new restart 1, also with a leftover copy and with a worker that ignores the stop request. Not run on the servers.
+
 Date: 28-12-2026 09:55:59
 query: "Yes, fix it" (fix the restart script so it can't leave a second copy running)
 logic: vivek_rokde.py starts executor.py in its own process session, so closing the tmux session stopped the controller but not executor.py.

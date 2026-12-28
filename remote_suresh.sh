@@ -3,6 +3,7 @@
 # --- Test Configuration for Suresh ---
 REMOTE_CONN="ubuntu@140.245.15.195"
 KEY_FILE="$HOME/ICICI_Direct/Key/suresh_oracle/ssh_suresh_oracle.key"
+. "$(dirname "${BASH_SOURCE[0]}")/remote_stop_helpers.sh" || exit 1   # STOP_HELPERS: stop_session, stop_program
 REMOTE_DIR="/home/ubuntu/mod_rsi"
 RESTART_SCRIPT="$REMOTE_DIR/kill_rsi_sur.sh"
 SETUP_SCRIPT="$REMOTE_DIR/create_TMX_sur.sh"
@@ -88,7 +89,7 @@ case "$COMMAND" in
             ssh -i "$KEY_FILE" "$REMOTE_CONN" "printf '$CLEAR_LOGS\ny\ny\ny\ny\n' | bash $RESTART_SCRIPT"
         elif [[ "$PROJECT_NAME" == "mod_rsi" || "$PROJECT_NAME" == "rsi" ]]; then
             echo "   Start Scripts: Yes (Auto-confirmed for MOD_RSI only)"
-            ssh -i "$KEY_FILE" "$REMOTE_CONN" "
+            ssh -i "$KEY_FILE" "$REMOTE_CONN" "$STOP_HELPERS
                 MOD_RSI_DIR=/home/ubuntu/mod_rsi
                 if [[ \"$CLEAR_LOGS\" == \"y\" ]]; then
                     echo 'Clearing log files for MOD_RSI...'
@@ -104,8 +105,7 @@ case "$COMMAND" in
                 fi
 
                 echo \"Recreating MOD_RSI tmux sessions...\"
-                tmux kill-session -t rsi_trade 2>/dev/null || true
-                tmux kill-session -t rsi_sin 2>/dev/null || true
+                stop_all_or_refuse 'rsi_trade rsi_sin' '/home/ubuntu/mod_rsi/RSI_trade.py /home/ubuntu/mod_rsi/RSI_single_leg.py'
                 sleep 2
 
                 tmux new-session -d -s rsi_trade
@@ -125,7 +125,7 @@ case "$COMMAND" in
             "
         elif [[ "$PROJECT_NAME" == "sensex" ]]; then
             echo "   Start Scripts: Yes (Auto-confirmed for Sensex only)"
-            ssh -i "$KEY_FILE" "$REMOTE_CONN" "
+            ssh -i "$KEY_FILE" "$REMOTE_CONN" "$STOP_HELPERS
                 SENSEX_DIR=/home/ubuntu/sensex_suresh
                 if [[ \"$CLEAR_LOGS\" == \"y\" ]]; then
                     echo 'Clearing log files for SENSEX...'
@@ -141,8 +141,7 @@ case "$COMMAND" in
                 fi
 
                 echo \"Recreating Sensex tmux sessions...\"
-                tmux kill-session -t sen_trade 2>/dev/null || true
-                tmux kill-session -t sen_sin 2>/dev/null || true
+                stop_all_or_refuse 'sen_trade sen_sin' '/home/ubuntu/sensex_suresh/sensex_trade.py /home/ubuntu/sensex_suresh/sensex_single_leg.py'
                 sleep 2
 
                 tmux new-session -d -s sen_trade
@@ -210,11 +209,13 @@ case "$COMMAND" in
             echo "🔪 Killing ALL tmux sessions on Suresh..."
             for s in $SESSIONS_LIST; do
                 echo "   -> Killing $s"
-                ssh -i "$KEY_FILE" "$REMOTE_CONN" "tmux kill-session -t $s 2>/dev/null || echo '      $s not found'"
+                ssh -i "$KEY_FILE" "$REMOTE_CONN" "$STOP_HELPERS
+                    stop_session $s"
             done
         else
             echo "🔪 Killing tmux session '$SESSION_NAME' on Suresh..."
-            ssh -i "$KEY_FILE" "$REMOTE_CONN" "tmux kill-session -t $SESSION_NAME"
+            ssh -i "$KEY_FILE" "$REMOTE_CONN" "$STOP_HELPERS
+                stop_session $SESSION_NAME"
         fi
         ;;
     *)

@@ -3,6 +3,7 @@
 # --- Configuration for Vivek (GCP) ---
 REMOTE_CONN="deshpande_vivek@34.26.75.26"
 KEY_FILE="$HOME/.ssh/gcp_key"
+. "$(dirname "${BASH_SOURCE[0]}")/remote_stop_helpers.sh" || exit 1   # STOP_HELPERS: stop_session, stop_program
 
 # Remote Paths
 REMOTE_HOME="/home/deshpande_vivek"
@@ -126,11 +127,13 @@ case "$COMMAND" in
             # Using the SESSIONS_LIST defined locally
             for s in $SESSIONS_LIST; do
                 echo "   -> Killing $s"
-                ssh -i "$KEY_FILE" "$REMOTE_CONN" "tmux kill-session -t $s 2>/dev/null || echo '      $s not found'"
+                ssh -i "$KEY_FILE" "$REMOTE_CONN" "$STOP_HELPERS
+                    stop_session $s"
             done
         else
             echo "🔪 Killing tmux session '$SESSION_NAME' on Vivek (GCP)..."
-            ssh -i "$KEY_FILE" "$REMOTE_CONN" "tmux kill-session -t $SESSION_NAME"
+            ssh -i "$KEY_FILE" "$REMOTE_CONN" "$STOP_HELPERS
+                stop_session $SESSION_NAME"
         fi
         ;; 
     *) 

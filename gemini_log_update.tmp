@@ -1,9 +1,11 @@
-Date: 28-12-2026 09:55:59
-query: "Yes, fix it" (fix the restart script so it can't leave a second copy running)
-logic: vivek_rokde.py starts executor.py in its own process session, so closing the tmux session stopped the controller but not executor.py.
-explanation: "restart rok" at 09:40 on 28-12-2026 left two copies running for about 40 seconds; two copies can send the same order twice.
+Date: 28-12-2026 10:16:06
+query: "Yes, fix them" (the same second-copy fault in the other servers' stop commands)
+logic: every *_single controller starts its worker in its own process session, so closing the tmux session left the worker running.
+explanation: v.k, o.k and s.k could leave a *_single worker running; s.rsi and s.sen could leave a second copy beside the new one.
 final code change:
-- /Users/vivek/ICICI_Direct/MAC/remote_oracle2.sh: "restart rok" notes every process under the session, closes it, stops what is still alive (forced after 8 seconds), stops any older leftover executor.py, and starts nothing if a copy is still running.
-- Same file: "kill <session>" and "kill all" also stop the worker, not only the window.
-verification: bash -n; run on Oracle2 with a dummy session: old script 2 copies, new script 1 copy, also with a leftover copy and with a worker that ignores the stop request; kill leaves 0; refusal checked offline. Live bots unchanged. Not yet used on the live rokde session.
+- /Users/vivek/ICICI_Direct/MAC/remote_stop_helpers.sh (new): the stop code from remote_oracle2.sh, shared by all four scripts.
+- remote_vivek.sh, remote_oracle.sh, remote_suresh.sh: kill and kill all also stop the workers.
+- remote_suresh.sh: restart rsi and restart sensex stop both sessions and any leftover worker first, and start nothing if a copy is still running.
+- remote_oracle2.sh: uses the shared file; behaviour unchanged. remote_bandu.sh not touched.
+verification: bash -n; old and new scripts run on the Mac with stand-ins for ssh and tmux: old kill leaves both *_single workers, old Suresh restart gives 2 copies; new kill leaves 0, new restart 1, also with a leftover copy and with a worker that ignores the stop request. Not run on the servers.
 
