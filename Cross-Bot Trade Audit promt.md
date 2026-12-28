@@ -205,6 +205,13 @@ AUDIT STEPS:
 5. VM MEMORY & RESOURCE ISSUES:
    - OOM kills, memory/swap pressure, disk-full errors, `/dev/shm` issues, unexpected tmux/process
      crashes or restart loops across VMs (check bot logs + `/Users/vivek/ICICI_Direct/Google/Program_restart/`)
+   - VM RECORDER (daily; user request 29-12-2026): read `vm_recorder_DDMonYY.log` (one line every 2 s, 09:00-15:50 IST) in
+     `/Users/vivek/ICICI_Direct/Google/retire/` (Vivek VM), `.../Google/mod_rsi/` (Oracle), `.../Google/whatsapp/` (Oracle2).
+     Report per VM: lowest `mem_avail`, highest `swap_used`, highest `cpu` / `iowait` / `steal`, largest `gap=`, missing hours.
+     For every bot freeze over 5 s, read the lines at that time: `<bot>:D,maj=high` = waiting on disk for its memory;
+     `<bot>:R,cpu=high` = CPU / code; bot not listed = asleep (lock or network); `steal` high = cloud host.
+   - ACCOUNT-BOOK LOCK (daily; `selling`, `retire`, `nifty`, `sell_index`): count `ACCOUNT_BOOK_LOCK_BUSY`, `_SAVED`, `_SLOW`,
+     `_LOST` in `app.log`. Every BUSY must be followed by a SAVED from the same bot; any LOST, or a BUSY with no SAVED, is a finding.
 6. SCHEDULED DAILY TASKS STATUS (Morning 07:00 AM + Evening 05:00–06:00 PM):
    - 07:00 AM (`com.vivek.spare_token` / `/Users/vivek/ICICI_Direct/MAC/run_spare_token.sh`):
      `update_spare_credentials.py` run status & both `spare_credentials.json` copies updated;
