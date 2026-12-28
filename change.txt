@@ -1,3 +1,12 @@
+Date: 28-12-2026 09:55:59
+query: "Yes, fix it" (fix the restart script so it can't leave a second copy running)
+logic: vivek_rokde.py starts executor.py in its own process session, so closing the tmux session stopped the controller but not executor.py.
+explanation: "restart rok" at 09:40 on 28-12-2026 left two copies running for about 40 seconds; two copies can send the same order twice.
+final code change:
+- /Users/vivek/ICICI_Direct/MAC/remote_oracle2.sh: "restart rok" notes every process under the session, closes it, stops what is still alive (forced after 8 seconds), stops any older leftover executor.py, and starts nothing if a copy is still running.
+- Same file: "kill <session>" and "kill all" also stop the worker, not only the window.
+verification: bash -n; run on Oracle2 with a dummy session: old script 2 copies, new script 1 copy, also with a leftover copy and with a worker that ignores the stop request; kill leaves 0; refusal checked offline. Live bots unchanged. Not yet used on the live rokde session.
+
 Date: 27-12-2026 23:53:18
 query: "Full paper bot" / "are u fixing all Ps, Ls and Ss?" / "Ls also" / "Build and deploy — Build and test all P, L, S fixes, then update VMs and sheets; paper only"
 logic: Engine A was not in the Mac upload, download, status or restart commands.

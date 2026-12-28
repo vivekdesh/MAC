@@ -6,6 +6,47 @@ KEY_FILE="$HOME/ICICI_Direct/Key/oracle2/ssh-key-2026-02-11.key"
 REMOTE_BASE_DIR="/home/ubuntu"
 KILL_WHATSAPP="$REMOTE_BASE_DIR/kill_whatsapp_google.sh"
 SESSIONS_LIST="whatsapp rokde line_break straddle ngrok"
+EXECUTOR_PATH="$REMOTE_BASE_DIR/whatsapp/executor.py"
+
+# --- STOP HELPERS (run on the VM, put in front of a remote command) ---
+# WHY (28-12-2026): vivek_rokde.py and vivek_whatsapp.py start their worker in its own process
+# session (os.setsid), so closing the tmux session stops the controller but NOT the worker. A
+# `restart rok` at 09:40 left the old executor.py running beside the new one: two copies can
+# send the same order twice. So: note every process under the session first, close the session,
+# then stop whatever is still alive. Returns 1 if something could not be stopped.
+STOP_HELPERS='
+stop_pids() {
+    local p i alive
+    for p in "$@"; do kill "$p" 2>/dev/null; done
+    for i in 1 2 3 4 5 6 7 8 9 10; do
+        alive=""
+        for p in "$@"; do kill -0 "$p" 2>/dev/null && alive="$alive $p"; done
+        [ -z "$alive" ] && return 0
+        [ "$i" = 8 ] && kill -9 $alive 2>/dev/null
+        sleep 1
+    done
+    echo "❌ Still running:$alive"
+    return 1
+}
+stop_session() {
+    local all="" level p
+    level=$(tmux list-panes -s -t "=$1" -F "#{pane_pid}" 2>/dev/null)
+    [ -z "$level" ] && { echo "      $1 not found"; return 0; }
+    while [ -n "$level" ]; do
+        all="$all $level"
+        level=$(for p in $level; do pgrep -P "$p"; done)
+    done
+    tmux kill-session -t "=$1" 2>/dev/null
+    stop_pids $all
+}
+stop_program() {   # left over from an earlier restart; ^python keeps this very shell out of the match
+    local left
+    left=$(pgrep -f "^[^ ]*python[0-9.]* $1\$")
+    [ -z "$left" ] && return 0
+    echo "Stopping a leftover copy of $1: "$left
+    stop_pids $left
+}
+'
 
 # --- TMUX HEALTH SCRIPT ---
 TMUX_HEALTH_CMD=' 
@@ -48,6 +89,7 @@ usage() {
     echo "Commands:"
     echo "  status               Check running processes and tmux sessions"
     echo "  restart wa [y|n]     Restart WhatsApp Bot"
+    echo "  restart rok          Restart the executor only (125dayHIGH)"
     echo "  kill <session|all>   Kill specific tmux session or all"
     exit 1
 }
@@ -87,9 +129,10 @@ case "$COMMAND" in
             # then kills its own shell and the send-keys never execute -- the bot dies and is
             # never restarted (line_break was down 21:19:11 -> 23:34:56 this way). A bracket
             # pattern does NOT help: the start command still carries the name unbracketed.
-            # tmux kill-session takes the pane's processes with it and matches no command line,
-            # which is why the straddle branch below has never had this problem.
-            execute_remote "tmux kill-session -t rokde 2>/dev/null || true; \
+            # stop_program matches only a command line that STARTS with python, never that shell.
+            # No new copy is started unless every old one is gone.
+            execute_remote "$STOP_HELPERS
+                { stop_session rokde && stop_program $EXECUTOR_PATH; } || { echo '❌ rokde NOT started: the old copy is still running.'; exit 1; }
                 tmux new-session -d -s rokde; \
                 tmux send-keys -t rokde 'clear' Enter; \
                 tmux send-keys -t rokde 'cd /home/ubuntu/whatsapp' Enter; \
@@ -154,11 +197,13 @@ case "$COMMAND" in
             echo "🔪 Killing ALL tmux sessions on Oracle 2 VM..."
             for s in $SESSIONS_LIST; do
                 echo "   -> Killing $s"
-                execute_remote "tmux kill-session -t $s 2>/dev/null || echo '      $s not found'"
+                execute_remote "$STOP_HELPERS
+                    stop_session $s"
             done
         else
             echo "🔪 Killing tmux session '$SESSION_NAME' on Oracle 2 VM..."
-            execute_remote "tmux kill-session -t $SESSION_NAME"
+            execute_remote "$STOP_HELPERS
+                stop_session $SESSION_NAME"
         fi
         ;;
     *)
