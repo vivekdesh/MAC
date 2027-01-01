@@ -444,7 +444,9 @@ alias md.stop='pkill -f "/Users/vivek/Documents/nifty/market_data_bot/market_dat
 #   rpt                 # normal run
 #   rpt --dry-run       # list downloads only, report to snapshots/
 #   rpt --edition month # first Saturday of the month
+#   rpt.d               # one-page daily check only
 alias rpt='python3 /Users/vivek/ICICI_Direct/Results/dashboard/build_bot_report.py'
+alias rpt.d='python3 /Users/vivek/ICICI_Direct/Results/dashboard/build_bot_report.py --edition day'
 
 # === 📈 MARKET DATA BOT (BINANCE CRYPTO: BTC & ETH) ===
 alias md.bb='bash /Users/vivek/ICICI_Direct/binance/market_data_bot/run_binance_market_data_bot_background.sh --backup'

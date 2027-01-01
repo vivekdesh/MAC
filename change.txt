@@ -1,3 +1,11 @@
+Date: 01-01-2027 16:30:30
+query: Shall I also add the rpt.d short name to /Users/vivek/ICICI_Direct/MAC/aliases.md? ok
+logic: new short name rpt.d for the one-page daily check.
+explanation: rpt.d runs build_bot_report.py --edition day. The existing short names are unchanged.
+final code change:
+- /Users/vivek/ICICI_Direct/MAC/aliases.md: one alias and one comment line.
+- Verified: a new zsh shows the alias with the right command.
+
 Date: 01-01-2027 13:43:24
 
 query:
