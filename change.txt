@@ -1,3 +1,12 @@
+Date: 01-01-2027 13:12:02
+query: "all.u will upload engine and all.d will download logs? day wise logs as done for all BOTs?" and "Save and fix logs"
+logic: all.d already downloaded Engine A's app.log from Oracle and Suresh, but the day splitter knows only "YYYY-MM-DD HH:MM:SS,mmm". Engine A writes "DD-MM-YYYY HH:MM:SS [ENGINE_A] ...", so no app_DDMonYY.log was made. The server clears app.log for a new day, so an older day was lost at the next download.
+explanation: split_logs_by_date() also accepts Engine A's date style, only in folders named engine_a, and keeps the whole day because the bot logs in and starts before 09:00. Lines without a date stay with the day before them. The bot itself is not changed. Only all.d, all, o.d and s.d split; o.eng.d and s.eng.d only download.
+final code change:
+- /Users/vivek/ICICI_Direct/MAC/sync_master.sh: one awk rule in split_logs_by_date(), comment updated.
+verification: bash -n; old and new splitter run on copies of the real logs: selling, whatsapp, mod_rsi, sell_index, silver_priya byte-identical; a two-day Engine A log splits into two files. Real folders: app_31Dec26.log and app_01Jan27.log made for Oracle and Suresh after today's download.
+
+
 Date: 29-12-2026 04:52:34
 query: "yes, measure the December delays for all option bots!! and it should be part of audit prompt in md file of MAC"
 logic: the daily audit checked errors, stops and slippage but never how long an order takes after its signal.

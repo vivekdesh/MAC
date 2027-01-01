@@ -253,12 +253,17 @@ split_logs_by_date() {
 
         # Character classes (not {n} intervals) are used so this works with the
         # default macOS awk, which lacks interval-expression support.
-        # Filters each day's stacked log to market hours: 09:00:00 to 15:45:00 inclusive (or 23:59:59 for whatsapp and silver_priya).
+        # Filters each day's stacked log to market hours: 09:00:00 to 15:45:00 inclusive (or 23:59:59 for whatsapp and silver_priya; engine_a keeps its whole day).
         awk -v dir="$target_dir" -v base="$BASE_NAME" -v folder="$folder_name" '
             BEGIN {
                 split("Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec", mon, " ")
                 # whatsapp (MCX silver commodity) trades until 23:30/23:55; all other bots stop at 15:45:00
                 end_time = (folder == "whatsapp" || folder == "silver_priya") ? "23:59:59" : "15:45:00";
+            }
+            # engine_a writes "DD-MM-YYYY HH:MM:SS [..." and already works before 09:00 (login, start at 08:40).
+            folder == "engine_a" && substr($0, 1, 21) ~ /^[0-3][0-9]-[01][0-9]-[0-9][0-9][0-9][0-9] [0-9][0-9]:[0-9][0-9]:[0-9][0-9] \[/ {
+                out = dir "/" base "_" substr($0, 1, 2) mon[substr($0, 4, 2) + 0] substr($0, 9, 2) ".log";
+                in_range = 1;
             }
             {
                 # A log record "YYYY-MM-DD HH:MM:SS,mmm" checks date and market session time window.

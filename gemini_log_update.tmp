@@ -1,10 +1,9 @@
-Date: 29-12-2026 04:52:34
-query: "yes, measure the December delays for all option bots!! and it should be part of audit prompt in md file of MAC"
-logic: the daily audit checked errors, stops and slippage but never how long an order takes after its signal.
-explanation: new audit step 11 (signal -> order delay) with limits and the December 2026 baseline, one output table, and a read-only report script that times every entry of selling, retire, sell_index, nifty and mod_rsi from the downloaded logs: candle close -> signal -> trade bot sees it -> order sent -> filled -> stop accepted.
+Date: 01-01-2027 13:12:02
+query: "all.u will upload engine and all.d will download logs? day wise logs as done for all BOTs?" and "Save and fix logs"
+logic: all.d already downloaded Engine A's app.log from Oracle and Suresh, but the day splitter knows only "YYYY-MM-DD HH:MM:SS,mmm". Engine A writes "DD-MM-YYYY HH:MM:SS [ENGINE_A] ...", so no app_DDMonYY.log was made. The server clears app.log for a new day, so an older day was lost at the next download.
+explanation: split_logs_by_date() also accepts Engine A's date style, only in folders named engine_a, and keeps the whole day because the bot logs in and starts before 09:00. Lines without a date stay with the day before them. The bot itself is not changed. Only all.d, all, o.d and s.d split; o.eng.d and s.eng.d only download.
 final code change:
-- /Users/vivek/ICICI_Direct/MAC/order_delay_report.py (new)
-- /Users/vivek/ICICI_Direct/MAC/Cross-Bot Trade Audit promt.md: audit step 11, output item 11, script allowed under READ-ONLY BOUNDARY.
-verification: py_compile, pyflakes; run over 01-12 to 28-12-2026 (161 entries, 22 log days, no log lines for 01-04, 23 and 24 December); one trade per bot compared by hand with its log lines.
+- /Users/vivek/ICICI_Direct/MAC/sync_master.sh: one awk rule in split_logs_by_date(), comment updated.
+verification: bash -n; old and new splitter run on copies of the real logs: selling, whatsapp, mod_rsi, sell_index, silver_priya byte-identical; a two-day Engine A log splits into two files. Real folders: app_31Dec26.log and app_01Jan27.log made for Oracle and Suresh after today's download.
 
 
