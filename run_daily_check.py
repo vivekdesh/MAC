@@ -12,6 +12,7 @@ import datetime as dt
 import fcntl
 import json
 import os
+import re
 import signal
 import subprocess
 import sys
@@ -39,6 +40,7 @@ WAIT_STEP_SECONDS = 20
 DOWNLOAD_TIMEOUT_SECONDS = 180
 TIME_LIMIT_SECONDS = {"day": 45 * 60, "week": 90 * 60}
 STATE_DAYS_KEPT = 60
+BACKTEST_FAILED = re.compile(r"\[BT\] (.+?): FAILED rc=")      # the line of report_lib/backtest_runner.launch()
 
 
 def log(text):
@@ -154,13 +156,23 @@ def page_path(day, edition):
     return config.REPORTS_DIR / str(day.year) / f"{day.isoformat()}_{edition}.html"
 
 
+def failed_backtests(log_start):
+    """Bots whose backtest failed, from the log text after byte `log_start`. The report ends well and writes its page without them."""
+    with LOG_FILE.open("rb") as fh:
+        fh.seek(log_start)
+        return list(dict.fromkeys(BACKTEST_FAILED.findall(fh.read().decode(errors="replace"))))
+
+
 def make(day, edition):
-    """Run one report. True only when it ended well AND wrote a new page."""
+    """Run one report. Returns "" when it ended well, wrote a new page and every backtest ran; else the problem for the END line."""
     page, started = page_path(day, edition), time.time()
     log(f"[{edition}] started for {day:%d-%m-%Y}")
+    log_start = LOG_FILE.stat().st_size
     with LOG_FILE.open("a") as out:
         p = subprocess.Popen(["/usr/bin/nice", "-n", "15", sys.executable, "-W", "ignore", str(REPORT), "--edition", edition,
-                              "--asof", day.isoformat()], stdout=out, stderr=subprocess.STDOUT, start_new_session=True)
+                              "--asof", day.isoformat()], stdout=out, stderr=subprocess.STDOUT, start_new_session=True,
+                             # WHY: launchd starts in "/", where the bots' own logging cannot create its app.log
+                             cwd=LOG_FILE.parent)
         try:
             code = p.wait(timeout=TIME_LIMIT_SECONDS[edition])
         except subprocess.TimeoutExpired:
@@ -174,10 +186,14 @@ def make(day, edition):
     fresh = page.exists() and page.stat().st_mtime >= started - 1
     minutes = (time.time() - started) / 60
     if code == 0 and fresh:
+        failed = ", ".join(failed_backtests(log_start))
+        if failed:
+            log(f"[{edition}] NOT COMPLETE after {minutes:.1f} min, backtest failed for {failed}: {page}")
+            return f"NOT COMPLETE {edition} ({failed})"
         log(f"[{edition}] OK in {minutes:.1f} min: {page}")
-        return True
+        return ""
     log(f"[{edition}] FAILED after {minutes:.1f} min (exit {code}, new page {'yes' if fresh else 'no'}). Lines above say why.")
-    return False
+    return f"FAILED {edition}"
 
 
 def main():
@@ -209,11 +225,12 @@ def main():
             log("WARNING: no complete Nifty log; the page will show Nifty as NOT CHECKED")
         bad = []
         for edition in editions:
-            if make(day, edition):
-                save_done(day, edition)
+            problem = make(day, edition)
+            if problem:
+                bad.append(problem)
             else:
-                bad.append(edition)
-        log(f"END {day:%d-%m-%Y}: {'FAILED ' + ', '.join(bad) if bad else 'all OK'}")
+                save_done(day, edition)
+        log(f"END {day:%d-%m-%Y}: {', '.join(bad) or 'all OK'}")
         return 1 if bad else 0
 
 

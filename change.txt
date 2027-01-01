@@ -1,3 +1,13 @@
+Date: 01-01-2027 19:33:34
+query: "Fix it" / "OK, commit it once the timer test passes"
+logic: the daily check starts the report from /Users/vivek/ICICI_Direct/logs, and the END line names bots whose backtest failed.
+explanation: the timer starts in "/", where Index Sell and Weekly could not create app.log. Their backtests failed on 01-01-2027 at 19:03, and the log still said "all OK". An incomplete report is no longer marked as done, so the next start makes it again.
+final code change:
+- /Users/vivek/ICICI_Direct/MAC/run_daily_check.py: start folder, failed_backtests(), END line "NOT COMPLETE day (Index Sell, Weekly)"
+- /Users/vivek/ICICI_Direct/MAC/tests/test_run_daily_check.py: 3 new tests
+- Verified: 18 tests pass; the day report run by the real timer 19:25-19:33 on 01-01-2027 made all backtests, "all OK".
+
+
 Date: 01-01-2027 16:30:30
 query: Shall I also add the rpt.d short name to /Users/vivek/ICICI_Direct/MAC/aliases.md? ok
 logic: new short name rpt.d for the one-page daily check.

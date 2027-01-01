@@ -94,13 +94,38 @@ class Running(unittest.TestCase):
 
     def test_good_exit_without_a_new_page_is_a_failure(self):
         self.script("pass")
-        self.assertFalse(r.make(FRI, "day"))
+        self.assertEqual(r.make(FRI, "day"), "FAILED day")
 
     def test_a_hanging_report_is_stopped(self):
         self.script("time.sleep(60)")
         with patch.dict(r.TIME_LIMIT_SECONDS, day=1):
-            self.assertFalse(r.make(FRI, "day"))
+            self.assertEqual(r.make(FRI, "day"), "FAILED day")
         self.assertIn("time limit", self.text())
+
+    def test_report_starts_in_a_folder_it_can_write_to(self):
+        """launchd starts in "/": on 01-01-2027 Index Sell and Weekly could not create app.log there."""
+        self.script(f"open('app.log', 'a').close()\npathlib.Path({str(self.d)!r}, f'{{day}}_{{e}}.html').write_text('x')")
+        old = r.os.getcwd()
+        self.addCleanup(r.os.chdir, old)
+        r.os.chdir("/")
+        self.assertEqual(r.make(FRI, "day"), "")
+        self.assertTrue((self.d / "app.log").exists())
+
+    def test_a_failed_backtest_is_not_complete_and_not_remembered(self):
+        self.ended()
+        r.LOG_FILE.write_text("19:00:00 [BT] Nifty: FAILED rc=1 (an older run)\n")
+        self.script("if e == 'day':\n    for b in ('Index Sell', 'Weekly', 'Weekly'): print(f'19:03:55 [BT] {b}: FAILED rc=1 (see x.log)')\n"
+                    f"pathlib.Path({str(self.d)!r}, f'{{day}}_{{e}}.html').write_text('x')")
+        self.assertEqual(self.main(["day", "week"]), 1)
+        self.assertIn("END 01-01-2027: NOT COMPLETE day (Index Sell, Weekly)\n", self.text())
+        self.assertEqual(set(r.load_state()["2027-01-01"]), {"week"})
+
+    def test_failure_text_is_the_one_the_report_writes(self):
+        from report_lib import backtest_runner as br
+        lines = []
+        with patch.object(br.subprocess, "run", autospec=True, return_value=r.subprocess.CompletedProcess([], 1)):
+            br.launch({"key": "sell_index", "name": "Index Sell"}, FRI, FRI, self.d / "out", lines.append)
+        self.assertEqual(r.BACKTEST_FAILED.findall("\n".join(lines)), ["Index Sell"])
 
     def test_evening_job_states(self):
         self.assertEqual(r.wait_for_evening_job(FRI), "missing")
