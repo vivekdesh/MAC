@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.vivek.daily_check</string>
+
+    <key>ProgramArguments</key>
+    <array>
+        <string>/bin/bash</string>
+        <string>-c</string>
+        <string>/usr/bin/caffeinate -i /opt/homebrew/opt/python@3.13/bin/python3 /Users/vivek/ICICI_Direct/MAC/run_daily_check.py; exit $?</string>
+    </array>
+
+    <!-- Through bash, like the 17:00 job, which is already allowed to read ~/Documents. -->
+    <!-- Every day 19:00; the script itself skips holidays and weekends. Asleep at 19:00 = starts on wake. -->
+    <key>StartCalendarInterval</key>
+    <dict>
+        <key>Hour</key>
+        <integer>19</integer>
+        <key>Minute</key>
+        <integer>0</integer>
+    </dict>
+
+    <key>StandardOutPath</key>
+    <string>/Users/vivek/ICICI_Direct/logs/daily_check_launchd.out</string>
+
+    <key>StandardErrorPath</key>
+    <string>/Users/vivek/ICICI_Direct/logs/daily_check_launchd.err</string>
+</dict>
+</plist>

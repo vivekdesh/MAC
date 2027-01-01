@@ -1,9 +1,21 @@
-Date: 01-01-2027 13:12:02
-query: "all.u will upload engine and all.d will download logs? day wise logs as done for all BOTs?" and "Save and fix logs"
-logic: all.d already downloaded Engine A's app.log from Oracle and Suresh, but the day splitter knows only "YYYY-MM-DD HH:MM:SS,mmm". Engine A writes "DD-MM-YYYY HH:MM:SS [ENGINE_A] ...", so no app_DDMonYY.log was made. The server clears app.log for a new day, so an older day was lost at the next download.
-explanation: split_logs_by_date() also accepts Engine A's date style, only in folders named engine_a, and keeps the whole day because the bot logs in and starts before 09:00. Lines without a date stay with the day before them. The bot itself is not changed. Only all.d, all, o.d and s.d split; o.eng.d and s.eng.d only download.
+Date: 01-01-2027 13:43:24
+
+query:
+"19:00 o clock?" / "Daily + Friday rpt. Build both and show you the script and timer before switching on"
+
+logic:
+The daily check (real trades against the backtest) and the weekly rpt were run by hand only. The 17:00 job ends by about 17:50, so 19:00 is free.
+
+explanation:
+At 19:00 the Mac starts run_daily_check.py. It takes the last completed trading day, makes the one-page daily check and, when that day is the
+last trading day of its week, the full rpt. Holidays and weekends find the work done and stop. A start missed in sleep runs on wake, but never
+on a trading day between 08:45 and 15:45. It waits up to 30 minutes for the 17:00 job, fetches the Nifty log when it is missing, stops a
+report that hangs (45 / 90 minutes) and writes OK or FAILED to logs/daily_check.log. No order, setting, message or commit.
+
 final code change:
-- /Users/vivek/ICICI_Direct/MAC/sync_master.sh: one awk rule in split_logs_by_date(), comment updated.
-verification: bash -n; old and new splitter run on copies of the real logs: selling, whatsapp, mod_rsi, sell_index, silver_priya byte-identical; a two-day Engine A log splits into two files. Real folders: app_31Dec26.log and app_01Jan27.log made for Oracle and Suresh after today's download.
+/Users/vivek/ICICI_Direct/MAC/run_daily_check.py: new.
+/Users/vivek/ICICI_Direct/MAC/com.vivek.daily_check.plist: new timer file, 19:00 every day.
+/Users/vivek/ICICI_Direct/MAC/tests/test_run_daily_check.py: 15 offline tests, all pass.
+Checks: py_compile and pyflakes clean; both reports ran for 31-12-2026 as a dry run in the timer's environment (4.0 and 4.9 minutes).
 
 
