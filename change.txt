@@ -1,3 +1,12 @@
+Date: 01-01-2027 18:12:00
+query: "all.u will work for this?"; "Yes, add both"
+logic: all_u / o2.u also send the stocks_live program to Oracle2, and all_d / o2.d bring its lists and logs back to /Users/vivek/ICICI_Direct/Google/stocks_live.
+explanation: only the program, the rule files, the holiday list and the two settings files go up. Lists, logs, trades and prices on the VM are never overwritten. When a timer or service file changed, it is installed again.
+final code change:
+- /Users/vivek/ICICI_Direct/MAC/sync_master.sh: stocks_live in the Oracle2 folder list, its own upload and download steps
+- /Users/vivek/ICICI_Direct/MAC/aliases.md: all.u = all_u
+- Verified: bash -n, zsh -n, dry run of the upload; the same kind of download copied both lists. all_u and all_d not run yet.
+
 Date: 01-01-2027 19:33:34
 query: "Fix it" / "OK, commit it once the timer test passes"
 logic: the daily check starts the report from /Users/vivek/ICICI_Direct/logs, and the END line names bots whose backtest failed.

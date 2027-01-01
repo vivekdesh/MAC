@@ -34,6 +34,10 @@ SILVER_PRIYA_UPLOAD_OPTS="--include=silver_only.py --include=silver_live.py --in
 # clean.nosync = the BTC paper bot's trimmed price history on the Oracle VM (25 MB, a copy of a Mac file): never pulled back.
 DOWNLOAD_OPTS="--exclude=.git --exclude=__pycache__ --exclude=.DS_Store --exclude=apiLogs* --exclude=clean.nosync"
 
+# stocks_live (weekly stock lists of Ajay and Vivek, runs on Oracle2): only the program and the two settings files go up.
+# The VM makes the lists and logs, so the Mac's older copies must never replace them.
+STOCKS_LIVE_UPLOAD_OPTS="--exclude=__pycache__ --include=common/ --include=common/*.py --include=common/*.service --include=common/*.timer --include=common/*.path --include=common/holidays.json --include=common/reference/ --include=common/reference/*.py --include=tests/ --include=tests/*.py --include=ajay/ --include=ajay/settings.json --include=vivek/ --include=vivek/settings.json --exclude=*"
+
 # ==============================================================================
 # 🛠️ Configuration Lookup Function (Replaces Associative Arrays)
 # ==============================================================================
@@ -103,7 +107,7 @@ get_target_config() {
         "oracle2")
             REMOTE_CONN="ubuntu@155.248.244.211:/home/ubuntu"
             KEY_FILE="$LOCAL_ROOT/Key/oracle2/ssh-key-2026-02-11.key"
-            FOLDER_LIST="whatsapp:whatsapp ngrok:ngrok Program_restart:Program_restart session_manager:session_manager shared_state:shared_state MAC/create_TMS_oracle2.sh:create_TMS.sh"
+            FOLDER_LIST="whatsapp:whatsapp ngrok:ngrok Program_restart:Program_restart session_manager:session_manager shared_state:shared_state stocks_live:stocks_live MAC/create_TMS_oracle2.sh:create_TMS.sh"
             RESTART_AGENT_SERVICE="program-restart-oracle2.service"
             DL_BASE="$LOCAL_ROOT/Google"
             ;;
@@ -397,6 +401,20 @@ run_sync() {
                 rsync -avz -e "ssh -i $KEY_FILE" \
                     $SILVER_PRIYA_UPLOAD_OPTS \
                     "$local_src" "$remote_dest"
+            elif [ "$local_sub" == "stocks_live" ]; then
+                rsync -avz -e "ssh -i $KEY_FILE" \
+                    $STOCKS_LIVE_UPLOAD_OPTS \
+                    "$local_src" "$remote_dest"
+                # The timer and the yellow boxes start run.py fresh each time; only the unit files stay loaded.
+                # Nothing is switched on here: a unit that is not installed on the VM stays off.
+                ssh -i "$KEY_FILE" -o ConnectTimeout=8 "$remote_user_host" '
+                  cd "$HOME/stocks_live/common" || exit 1
+                  units="$HOME/.config/systemd/user"; changed=0
+                  for f in stocks_live.service stocks_live.timer stocks_live_refresh@.path stocks_live_refresh@.service; do
+                    [ -f "$units/$f" ] && ! cmp -s "$f" "$units/$f" && cp "$f" "$units/" && changed=1
+                  done
+                  [ "$changed" = 1 ] && systemctl --user daemon-reload && systemctl --user try-restart stocks_live.timer stocks_live_refresh@ajay.path stocks_live_refresh@vivek.path
+                  echo "  ✅ stocks_live: timer $(systemctl --user is-active stocks_live.timer), yellow boxes $(systemctl --user is-active stocks_live_refresh@ajay.path stocks_live_refresh@vivek.path | tr "\n" " ")"'
             else
                 rsync -avz -e "ssh -i $KEY_FILE" \
                     $upload_extra_opts $UPLOAD_OPTS \
@@ -418,6 +436,11 @@ run_sync() {
                 mkdir -p "$dl_final_path"
 
                 echo "  📥 DOWNLOADING: $remote_path -> $dl_final_path"
+
+                if [ "$local_sub" == "stocks_live" ]; then      # its logs sit in subfolders, which the two steps below skip
+                    rsync -avz -e "ssh -i $KEY_FILE" $DOWNLOAD_OPTS "$remote_user_host:$remote_path/" "$dl_final_path/"
+                    continue
+                fi
 
                 # First, download all non-log files (JSON, .py, CSV) so they overwrite cleanly
                 rsync -avz -e "ssh -i $KEY_FILE" \
